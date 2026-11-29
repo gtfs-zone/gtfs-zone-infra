@@ -1,6 +1,6 @@
-# DNS for the sites GitHub Pages serves: edit.gtfs.zone (gtfs-zone-editor),
-# viz.rt.gtfs.zone (gtfs-zone-rt-viewer), accuracy.rt.gtfs.zone
-# (gtfs-zone-rt-accuracy) and diff.gtfs.zone (gtfs-zone-diff). Read by
+# DNS for the sites GitHub Pages serves: viz.rt.gtfs.zone
+# (gtfs-zone-rt-viewer), accuracy.rt.gtfs.zone (gtfs-zone-rt-accuracy) and
+# diff.gtfs.zone (gtfs-zone-diff). Read by
 # external-dns's `crd` source, so these records are owned and reconciled
 # like the IngressRoute ones.
 #
@@ -13,10 +13,6 @@ metadata:
   namespace: sites
 spec:
   endpoints:
-    - dnsName: edit.gtfs.zone
-      recordType: CNAME
-      targets:
-        - gtfs-zone.github.io
     - dnsName: viz.rt.gtfs.zone
       recordType: CNAME
       targets:
