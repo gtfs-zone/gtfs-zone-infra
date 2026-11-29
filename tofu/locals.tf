@@ -15,10 +15,15 @@ locals {
 
   live_hosts = { for k, h in local.static_hosts : k => merge(h, { fqdn = "${k}.${local.zone}" }) if h.live }
 
-  # Origins allowed to use the CORS proxy on cors.gtfs.zone, plus local dev
-  # servers on any port (":*" matches any port in the Worker).
+  # The account's workers.dev subdomain, where app previews are served.
+  workers_dev = "maxtkc.workers.dev"
+
+  # Origins allowed to use the CORS proxy on cors.gtfs.zone: the app hosts,
+  # their workers.dev previews (pr-<n>-<worker> and version aliases; "*"
+  # matches one host label in the Worker), and local dev servers on any port.
   cors_proxy_origins = concat(
     [for h in ["edit", "viz.rt", "sites", "manage.rt", "diff"] : "https://${h}.${local.zone}"],
+    [for a in local.apps : "https://*-${a.worker}.${local.workers_dev}"],
     ["http://localhost:*", "http://127.0.0.1:*"],
   )
 }

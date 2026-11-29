@@ -53,12 +53,17 @@ function sslipHost(host, ip) {
 }
 
 // True if origin is in the allowlist. An entry ending in ":*" matches its
-// scheme and host on any port.
+// scheme and host on any port. A "*" in the host matches one or more
+// characters within a single label (letters, digits, hyphens).
 function isAllowed(origin, allowed) {
   return allowed.some((a) => {
-    if (!a.endsWith(":*")) return a === origin;
-    const base = a.slice(0, -2);
-    return origin === base || (origin.startsWith(base + ":") && /^\d+$/.test(origin.slice(base.length + 1)));
+    if (a.endsWith(":*")) {
+      const base = a.slice(0, -2);
+      return origin === base || (origin.startsWith(base + ":") && /^\d+$/.test(origin.slice(base.length + 1)));
+    }
+    if (!a.includes("*")) return a === origin;
+    const pattern = a.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[a-z0-9-]+");
+    return new RegExp(`^${pattern}$`).test(origin);
   });
 }
 
