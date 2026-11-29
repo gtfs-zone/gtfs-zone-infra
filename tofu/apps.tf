@@ -98,3 +98,30 @@ output "deploy_r2_secret_access_key" {
 output "account_id" {
   value = local.account_id
 }
+
+# Token for the screenshots workflow (release tags): writes
+# screenshots/<app>/ in the data bucket, served on data.gtfs.zone. Its R2 S3
+# key pair is the token id and the SHA-256 of its value.
+resource "cloudflare_account_token" "screenshots" {
+  account_id = local.account_id
+  name       = "github-screenshots"
+
+  policies = [
+    {
+      effect = "allow"
+      permission_groups = [
+        { id = local.deploy_permission["Workers R2 Storage Bucket Item Write"] },
+      ]
+      resources = jsonencode({ "com.cloudflare.edge.r2.bucket.${local.account_id}_default_${cloudflare_r2_bucket.static["data"].name}" = "*" })
+    },
+  ]
+}
+
+output "screenshots_r2_access_key_id" {
+  value = cloudflare_account_token.screenshots.id
+}
+
+output "screenshots_r2_secret_access_key" {
+  value     = sha256(cloudflare_account_token.screenshots.value)
+  sensitive = true
+}
