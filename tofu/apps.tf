@@ -6,7 +6,7 @@
 #   live:   the custom domain exists (the host's old DNS record is gone)
 locals {
   apps = {
-    edit = { worker = "gtfs-zone-editor", live = false }
+    edit = { worker = "gtfs-zone-editor", live = true }
   }
 
   # Kept builds of every app, as <app>/<version>.tar.gz.
