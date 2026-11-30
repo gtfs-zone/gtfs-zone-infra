@@ -21,7 +21,7 @@ feeds:
   amtrak:
     enabled: true
     producer: rt.gtfs.zone
-    static: https://content.amtrak.com/content/gtfs/GTFS.zip
+    static: https://gtfs-zone.github.io/amtrak-gtfs/amtrak_gtfs.zip
     vehicle_positions: http://gtfs-api:8000/amtrak/vehicle_positions.pb
     trip_updates: http://gtfs-api:8000/amtrak/trip_updates.pb
     service_alerts: http://gtfs-api:8000/amtrak/service_alerts.pb
