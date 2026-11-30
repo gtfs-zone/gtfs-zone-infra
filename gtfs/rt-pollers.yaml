@@ -48,7 +48,7 @@ spec:
     spec:
       containers:
         - name: rt-pollers
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.8.1
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.9.0
           env:
             - name: SOURCE
               value: amtrak
@@ -70,6 +70,8 @@ spec:
               value: http://gatus:8080
             - name: GATUS_ENDPOINT_KEY
               value: pollers_amtrak-poller
+            - name: GATUS_ALERTS_ENDPOINT_KEY
+              value: pollers_amtrak-alerts
             - name: GATUS_TOKEN
               valueFrom:
                 secretKeyRef:
@@ -95,7 +97,7 @@ spec:
     spec:
       containers:
         - name: rt-pollers
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.8.1
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.9.0
           env:
             - name: SOURCE
               value: buswhere
@@ -148,7 +150,7 @@ spec:
     spec:
       containers:
         - name: rt-pollers
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.8.1
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.9.0
           env:
             - name: SOURCE
               value: hudsonlink

@@ -386,6 +386,19 @@ external-endpoints:
       - type: telegram
         failure-threshold: 5
 
+  # The amtrak poller also POSTs to /api/v1/endpoints/pollers_amtrak-alerts/external
+  # after each hourly rider alerts scrape: failure when amtrak.com could not be
+  # read or parsed to zero alerts. 2 failures is 2h of failed scrapes; a 3h
+  # heartbeat covers one missed cycle plus slack.
+  - name: Amtrak alerts
+    group: Pollers
+    token: "${GATUS_POLLERS_TOKEN}"
+    heartbeat:
+      interval: 3h
+    alerts:
+      - type: telegram
+        failure-threshold: 2
+
   - name: Columbia County poller
     group: Pollers
     token: "${GATUS_POLLERS_TOKEN}"
