@@ -7,7 +7,7 @@
 locals {
   apps = {
     edit          = { worker = "gtfs-zone-editor", live = true }
-    "accuracy.rt" = { worker = "gtfs-zone-rt-accuracy", live = false }
+    "accuracy.rt" = { worker = "gtfs-zone-rt-accuracy", live = true }
   }
 
   # Kept builds of every app, as <app>/<version>.tar.gz.
