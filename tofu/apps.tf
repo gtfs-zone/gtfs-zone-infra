@@ -6,7 +6,8 @@
 #   live:   the custom domain exists (the host's old DNS record is gone)
 locals {
   apps = {
-    edit = { worker = "gtfs-zone-editor", live = true }
+    edit          = { worker = "gtfs-zone-editor", live = true }
+    "accuracy.rt" = { worker = "gtfs-zone-rt-accuracy", live = false }
   }
 
   # Kept builds of every app, as <app>/<version>.tar.gz.
