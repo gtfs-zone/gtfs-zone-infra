@@ -19,7 +19,7 @@ resources:
 - rt-manager.yaml
 - crimes.yaml
 images:
-- digest: sha256:63de1f6d3927b245f67671c2765a0210184f68f1a91fb8ecbd2c6690229ea685
+- digest: sha256:76cde8a698f64091600b6a23ded7408c78b59dbbcd98cbc3c69ccd24ff44c7b7
   name: ghcr.io/gtfs-zone/gtfs-zone-crimes-web
   newName: ghcr.io/gtfs-zone/gtfs-zone-crimes-web
 - digest: sha256:5bbc2eebe2702709215dc69fd36d7b324a469bea8bd306138f4304f7e2cce09f
