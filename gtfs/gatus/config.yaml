@@ -5,8 +5,11 @@
 # to exercise the whole path (Porkbun DNS, home-docker SNI passthrough, k3s
 # Traefik, cert-manager TLS). Hairpin NAT out to 73.4.232.254 and back works from
 # inside the cluster, verified.
+# SQLite on the gatus-data PVC, so history and alert state survive config
+# rollouts and restarts.
 storage:
-  type: memory
+  type: sqlite
+  path: /data/data.db
 
 # Telegram, the same bot and chat that home-docker's Uptime Kuma alerts to
 # (kcfam status page). Both values come from the gtfs-app-secrets Secret as env;
@@ -324,9 +327,7 @@ endpoints:
 
 # Pushed, not polled: feed-catalog POSTs success to
 # /api/v1/endpoints/data_catalog-publish/external after each publish. The
-# pipeline runs daily at 09:00 UTC; 30h leaves room for a slow run. Storage is
-# in-memory, so after a restart the first check is 30h out, by which time the
-# next daily push has landed.
+# pipeline runs daily at 09:00 UTC; 30h leaves room for a slow run.
 external-endpoints:
   - name: Catalog publish
     group: Data

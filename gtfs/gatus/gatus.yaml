@@ -8,9 +8,22 @@
 # Alerts go to the same Telegram bot and chat as home-docker's Uptime Kuma, so
 # gtfs.zone and kcfam.us page the same place.
 #
-# Storage is in-memory by design: history resets on restart, there is no PVC and
-# no database. The status page shows the recent window, which is what a public
-# page is for.
+# History is SQLite on the gatus-data PVC. The memory store reset on every
+# config edit (each one rolls the Deployment) and grew with each large [BODY]
+# check (feeds.json) until the pod was OOMKilled, about once a day.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-data
+  namespace: gtfs
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -20,6 +33,9 @@ metadata:
     app: gatus
 spec:
   replicas: 1
+  # One SQLite writer: the old pod stops before the new one mounts the volume.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: gatus
@@ -32,6 +48,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 65534
         runAsGroup: 65534
+        # kubelet chgrps the volume on mount so the non-root user can write it.
+        fsGroup: 65534
       containers:
         - name: gatus
           image: twinproduction/gatus:v5.37.0
@@ -97,6 +115,8 @@ spec:
             - name: config
               mountPath: /config
               readOnly: true
+            - name: data
+              mountPath: /data
           readinessProbe:
             httpGet:
               path: /health
@@ -124,6 +144,9 @@ spec:
         - name: config
           configMap:
             name: gatus-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: gatus-data
 ---
 apiVersion: v1
 kind: Service
