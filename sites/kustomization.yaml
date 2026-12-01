@@ -22,6 +22,6 @@ images:
 - digest: sha256:63de1f6d3927b245f67671c2765a0210184f68f1a91fb8ecbd2c6690229ea685
   name: ghcr.io/gtfs-zone/gtfs-zone-crimes-web
   newName: ghcr.io/gtfs-zone/gtfs-zone-crimes-web
-- digest: sha256:b1fe8786fda879970d51d700ac617207e8ca5799f7ecf66affa97dcb1f853757
+- digest: sha256:5bbc2eebe2702709215dc69fd36d7b324a469bea8bd306138f4304f7e2cce09f
   name: ghcr.io/gtfs-zone/gtfs-zone-rt-manager
   newName: ghcr.io/gtfs-zone/gtfs-zone-rt-manager
