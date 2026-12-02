@@ -85,9 +85,10 @@ packages are public (anonymously pullable), so no `imagePullSecrets` are used.
 
 ## Edge config (OpenTofu)
 
-`tofu/` holds the Cloudflare side of what lives outside the cluster: gtfs.zone's records with nothing in the cluster behind them (apex and
-`www` on GitHub Pages, MX, TXT), the static hosts' R2 buckets, custom domains
-and Cloudflare rules (directory URLs to `index.html`, cache, CORS headers), the
+`tofu/` holds the Cloudflare side of what lives outside the cluster: gtfs.zone's records with nothing in the cluster behind them (`www`,
+MX, TXT), the static hosts' R2 buckets, the static apps' Workers and their
+custom domains (`apps.tf`, the apex included), Cloudflare rules (directory URLs
+to `index.html`, cache, CORS headers, `www` to the apex), the
 CORS proxy Worker on `cors.gtfs.zone`, and zone settings (SSL mode, Always Use
 HTTPS, HTML rewriting features off). Every other gtfs.zone record belongs to external-dns.
 

@@ -74,3 +74,27 @@ resource "cloudflare_ruleset" "response_headers" {
     }
   }]
 }
+
+resource "cloudflare_ruleset" "redirect" {
+  zone_id = local.zone_id
+  name    = "default"
+  kind    = "zone"
+  phase   = "http_request_dynamic_redirect"
+
+  rules = [{
+    ref         = "www_to_apex"
+    description = "www.gtfs.zone to gtfs.zone"
+    expression  = "(http.host eq \"www.${local.zone}\")"
+    action      = "redirect"
+    enabled     = true
+    action_parameters = {
+      from_value = {
+        status_code           = 301
+        preserve_query_string = true
+        target_url = {
+          expression = "concat(\"https://${local.zone}\", http.request.uri.path)"
+        }
+      }
+    }
+  }]
+}

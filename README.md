@@ -603,7 +603,7 @@ PGPASSWORD="$(kubectl -n gtfs get secret postgres-rt-api -o jsonpath='{.data.pas
    at the two Cloudflare assigns.
 2. Create an API token scoped to the zone with **Zone: Read** and **DNS: Edit**
    for cert-manager and external-dns.
-3. Records with nothing in the cluster behind them (apex, `www`, MX, TXT), the
+3. Records with nothing in the cluster behind them (`www`, MX, TXT), the
    static-host rules and zone settings are in `tofu/`; see
    [docs/operations.md](docs/operations.md#edge-config-opentofu).
 

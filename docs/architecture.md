@@ -32,9 +32,9 @@ sidecar on the argocd-repo-server.
   digest into `gtfs/kustomization.yaml`'s `images:` block.
 - `sites/`: the nginx-served sites (Kustomize, no secrets):
   `manage.rt.gtfs.zone` (rt-manager), plus `pages-dns.yaml`, the DNSEndpoint CNAMEs for
-  `edit.gtfs.zone` and `viz.rt.gtfs.zone`, which GitHub Pages serves. The
-  `gtfs.zone` apex is on Pages too, with its A/AAAA records in
-  `tofu/dns.tf`. Each nginx site is an nginx image
+  `viz.rt.gtfs.zone` and `diff.gtfs.zone`, which GitHub Pages serves. The
+  `gtfs.zone` apex, `edit.gtfs.zone` and `accuracy.rt.gtfs.zone` are Workers in
+  `tofu/apps.tf`. Each nginx site is an nginx image
   built by its own repo's CI and pushed to ghcr.io; that CI runs
   `kustomize edit set image` here and commits, so `sites/kustomization.yaml` is
   the deploy record. Rollback = point the image back at an earlier digest.
