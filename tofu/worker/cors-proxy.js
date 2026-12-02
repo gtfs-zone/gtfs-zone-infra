@@ -71,77 +71,86 @@ function corsHeaders(origin) {
   return { "access-control-allow-origin": origin, vary: "Origin" };
 }
 
+async function handle(req, env) {
+  const allowed = env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
+  const url = new URL(req.url);
+
+  // Origin, or the Referer's origin when the browser omitted Origin.
+  let origin = req.headers.get("origin");
+  if (!origin && req.headers.get("referer")) {
+    try {
+      const r = new URL(req.headers.get("referer")).origin;
+      if (isAllowed(r, allowed)) origin = r;
+    } catch {}
+  }
+  if (!origin) return text(400, "Missing required request header: Origin");
+  if (!isAllowed(origin, allowed)) return text(403, `Origin ${origin} is not allowed`);
+  const cors = corsHeaders(origin);
+
+  if (req.method === "OPTIONS") {
+    const h = { ...cors, "access-control-max-age": "86400" };
+    const m = req.headers.get("access-control-request-method");
+    const rh = req.headers.get("access-control-request-headers");
+    if (m) h["access-control-allow-methods"] = m;
+    if (rh) h["access-control-allow-headers"] = rh;
+    return new Response(null, { status: 200, headers: h });
+  }
+
+  // Target is the path plus query; restore "//" that browsers and proxies collapse.
+  const raw = (url.pathname.slice(1) + url.search).replace(/^(https?:)\/(?!\/)/, "$1//");
+  let target;
+  try {
+    target = new URL(raw);
+  } catch {
+    return text(400, "Bad Request: invalid or missing target URL", cors);
+  }
+  if (target.protocol !== "http:" && target.protocol !== "https:") {
+    return text(400, "Bad Request: invalid or missing target URL", cors);
+  }
+
+  const host = target.hostname;
+  if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) {
+    return text(403, "Forbidden: private network targets not allowed", cors);
+  }
+  const ip = parseIp(host);
+  if (ip && isPrivateIp(ip)) {
+    return text(403, "Forbidden: private network targets not allowed", cors);
+  }
+  const requestUrl = target.toString();
+  if (ip) target.hostname = sslipHost(host, ip);
+
+  const headers = new Headers(req.headers);
+  for (const h of STRIP) headers.delete(h);
+  let upstream;
+  try {
+    upstream = await fetch(target.toString(), {
+      method: req.method,
+      headers,
+      body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
+      redirect: "follow",
+    });
+  } catch (e) {
+    return text(502, `Bad Gateway: ${e.message}`, cors);
+  }
+
+  const out = new Headers(upstream.headers);
+  for (const h of ["set-cookie", "set-cookie2"]) out.delete(h);
+  out.set("x-request-url", requestUrl);
+  const final = new URL(upstream.url || target.toString());
+  if (ip && final.hostname === target.hostname) final.hostname = host;
+  out.set("x-final-url", final.toString());
+  for (const [k, v] of Object.entries(cors)) out.set(k, v);
+  out.set("access-control-expose-headers", [...out.keys()].join(","));
+  return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+}
+
+// Serves /robots.txt disallowing all crawling and marks every response noindex.
 export default {
   async fetch(req, env) {
-    const allowed = env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
-    const url = new URL(req.url);
-
-    // Origin, or the Referer's origin when the browser omitted Origin.
-    let origin = req.headers.get("origin");
-    if (!origin && req.headers.get("referer")) {
-      try {
-        const r = new URL(req.headers.get("referer")).origin;
-        if (isAllowed(r, allowed)) origin = r;
-      } catch {}
-    }
-    if (!origin) return text(400, "Missing required request header: Origin");
-    if (!isAllowed(origin, allowed)) return text(403, `Origin ${origin} is not allowed`);
-    const cors = corsHeaders(origin);
-
-    if (req.method === "OPTIONS") {
-      const h = { ...cors, "access-control-max-age": "86400" };
-      const m = req.headers.get("access-control-request-method");
-      const rh = req.headers.get("access-control-request-headers");
-      if (m) h["access-control-allow-methods"] = m;
-      if (rh) h["access-control-allow-headers"] = rh;
-      return new Response(null, { status: 200, headers: h });
-    }
-
-    // Target is the path plus query; restore "//" that browsers and proxies collapse.
-    const raw = (url.pathname.slice(1) + url.search).replace(/^(https?:)\/(?!\/)/, "$1//");
-    let target;
-    try {
-      target = new URL(raw);
-    } catch {
-      return text(400, "Bad Request: invalid or missing target URL", cors);
-    }
-    if (target.protocol !== "http:" && target.protocol !== "https:") {
-      return text(400, "Bad Request: invalid or missing target URL", cors);
-    }
-
-    const host = target.hostname;
-    if (host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) {
-      return text(403, "Forbidden: private network targets not allowed", cors);
-    }
-    const ip = parseIp(host);
-    if (ip && isPrivateIp(ip)) {
-      return text(403, "Forbidden: private network targets not allowed", cors);
-    }
-    const requestUrl = target.toString();
-    if (ip) target.hostname = sslipHost(host, ip);
-
-    const headers = new Headers(req.headers);
-    for (const h of STRIP) headers.delete(h);
-    let upstream;
-    try {
-      upstream = await fetch(target.toString(), {
-        method: req.method,
-        headers,
-        body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
-        redirect: "follow",
-      });
-    } catch (e) {
-      return text(502, `Bad Gateway: ${e.message}`, cors);
-    }
-
-    const out = new Headers(upstream.headers);
-    for (const h of ["set-cookie", "set-cookie2"]) out.delete(h);
-    out.set("x-request-url", requestUrl);
-    const final = new URL(upstream.url || target.toString());
-    if (ip && final.hostname === target.hostname) final.hostname = host;
-    out.set("x-final-url", final.toString());
-    for (const [k, v] of Object.entries(cors)) out.set(k, v);
-    out.set("access-control-expose-headers", [...out.keys()].join(","));
-    return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
+    const res = new URL(req.url).pathname === "/robots.txt"
+      ? text(200, "User-agent: *\nDisallow: /\n")
+      : await handle(req, env);
+    res.headers.set("x-robots-tag", "noindex");
+    return res;
   },
 };
