@@ -106,7 +106,7 @@ of old versions). Credentials:
 | Key | What | Scope |
 |---|---|---|
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | B2 key `gtfs-zone-tfstate` (state) | bucket `gtfs-zone-tfstate`, read and write |
-| `CLOUDFLARE_API_TOKEN` | token `gtfs-zone-tofu` | zone gtfs.zone: Zone Read; DNS, Zone Settings, Transform Rules, Cache Settings Edit. Account: Workers R2 Storage Edit, Workers Scripts Edit |
+| `CLOUDFLARE_API_TOKEN` | token `gtfs-zone-tofu` | zone gtfs.zone: Zone Read; DNS, Zone Settings, Transform Rules, Cache Settings, Single Redirect (Dynamic URL Redirects) Edit. Account: Workers R2 Storage Edit, Workers Scripts Edit, API Tokens Edit |
 
 **Static hosts are R2 buckets** (location `enam`) with a custom domain each:
 
