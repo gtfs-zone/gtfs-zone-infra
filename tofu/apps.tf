@@ -4,11 +4,15 @@
 # uploads the versions.
 #   worker: Worker name, matching the app's wrangler.jsonc
 #   live:   the custom domain exists (the host's old DNS record is gone)
+# Each key is the app's label under gtfs.zone, except home: the zone apex.
 locals {
   apps = {
     edit          = { worker = "gtfs-zone-editor", live = true }
     "accuracy.rt" = { worker = "gtfs-zone-rt-accuracy", live = true }
+    home          = { worker = "gtfs-zone-homepage", live = false }
   }
+
+  app_hosts = { for k in keys(local.apps) : k => k == "home" ? local.zone : "${k}.${local.zone}" }
 
   # Kept builds of every app, as <app>/<version>.tar.gz.
   builds_bucket = "gtfs-zone-builds"
@@ -31,7 +35,7 @@ resource "cloudflare_workers_custom_domain" "app" {
 
   account_id = local.account_id
   zone_id    = local.zone_id
-  hostname   = "${each.key}.${local.zone}"
+  hostname   = local.app_hosts[each.key]
   service    = cloudflare_worker.app[each.key].name
 }
 
