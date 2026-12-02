@@ -74,6 +74,14 @@ Each of these cost real debugging time.
 - **Gatus conditions have no clock.** They cannot express "generated in the last
   day", so freshness is an `external-endpoints` heartbeat the producer pushes, not
   a condition on a polled body.
+- **Switching a live Deployment to `Recreate` fails the sync.** The API server
+  filled in `strategy.rollingUpdate` defaults under RollingUpdate, no apply
+  manager owns them, and server-side apply cannot remove them, not even with
+  `rollingUpdate: null`. The sync fails with `spec.strategy.rollingUpdate:
+  Forbidden`. Remove them once by hand with `kubectl patch --type=json`
+  (`remove /spec/strategy/rollingUpdate`, `replace /spec/strategy/type`). After
+  the retries run out, auto-sync does not retry that revision; a new commit or
+  a manual sync does.
 - **The shared app shell has an import order.** Each app's `src/shell.ts` mounts
   the markup and must stay the first import in `index.ts`, since other modules
   look element ids up at evaluation time. The shell stylesheet's `@import` must
