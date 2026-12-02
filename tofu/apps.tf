@@ -9,7 +9,7 @@ locals {
   apps = {
     edit          = { worker = "gtfs-zone-editor", live = true }
     "accuracy.rt" = { worker = "gtfs-zone-rt-accuracy", live = true }
-    home          = { worker = "gtfs-zone-homepage", live = false }
+    home          = { worker = "gtfs-zone-homepage", live = true }
   }
 
   app_hosts = { for k in keys(local.apps) : k => k == "home" ? local.zone : "${k}.${local.zone}" }
