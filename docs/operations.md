@@ -148,8 +148,9 @@ keeps monitors, notifications and status pages only in a SQLite file, with no
 config file and no supported API; it ran for weeks with zero monitors and no
 status page and nothing surfaced it. Adding a check is an edit to
 `gtfs/gatus/config.yaml`, which is hash-suffixed into a ConfigMap so the edit
-rolls the Deployment. Gatus stores history in memory only: no PVC, no database,
-history resets on restart.
+rolls the Deployment. History is SQLite on the `gatus-data` Longhorn PVC
+(`/data/data.db`), so it survives those rollouts and restarts; the Deployment
+is `Recreate` so only one pod writes it.
 
 Alerts go to Telegram, to the same `@kcfam_bot` and chat that kcfam.us's
 Gatus uses, so gtfs.zone and kcfam.us page the same place. The token and
