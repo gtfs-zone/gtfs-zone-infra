@@ -37,7 +37,8 @@ feeds:
     vehicle_positions: http://gtfs-api:8000/columbia-county/vehicle_positions.pb
     trip_updates: http://gtfs-api:8000/columbia-county/trip_updates.pb
     service_alerts: http://gtfs-api:8000/columbia-county/service_alerts.pb
-    # The buswhere route snapshots rt-pollers reads, one per mapped slug.
+    # The buswhere route snapshots rt-pollers reads, one per mapped slug,
+    # plus germantown, which is recorded but not yet mapped.
     # Without these headers buswhere serves the HTML page.
     upstream:
       shopping_shuttle:
@@ -68,6 +69,9 @@ feeds:
         headers: *buswhere_headers
       hudson__albany_d_pm:
         url: https://buswhere.com/columbiacountyny/routes/hudson__albany_d_pm?initial=true&filter=
+        headers: *buswhere_headers
+      germantown:
+        url: https://buswhere.com/columbiacountyny/routes/germantown?initial=true&filter=
         headers: *buswhere_headers
   hudsonlink:
     enabled: true
