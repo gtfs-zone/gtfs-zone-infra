@@ -477,6 +477,12 @@ external-endpoints:
     heartbeat:
       interval: 30h
 
+  - name: gtfs-zone-rt-archive
+    group: Vulnerabilities
+    token: "${GATUS_VULN_SCAN_TOKEN}"
+    heartbeat:
+      interval: 30h
+
   - name: gtfs-zone-rt-delay-estimator
     group: Vulnerabilities
     token: "${GATUS_VULN_SCAN_TOKEN}"
@@ -519,7 +525,31 @@ external-endpoints:
     heartbeat:
       interval: 30h
 
+  - name: gtfs-zone-vocab
+    group: Vulnerabilities
+    token: "${GATUS_VULN_SCAN_TOKEN}"
+    heartbeat:
+      interval: 30h
+
   - name: gtfs-zone-web-common
+    group: Vulnerabilities
+    token: "${GATUS_VULN_SCAN_TOKEN}"
+    heartbeat:
+      interval: 30h
+
+  - name: gtfs-zone-wifi-ingest
+    group: Vulnerabilities
+    token: "${GATUS_VULN_SCAN_TOKEN}"
+    heartbeat:
+      interval: 30h
+
+  - name: gtfs-zone-wifi-pipeline
+    group: Vulnerabilities
+    token: "${GATUS_VULN_SCAN_TOKEN}"
+    heartbeat:
+      interval: 30h
+
+  - name: gtfs-zone-wifi-viz
     group: Vulnerabilities
     token: "${GATUS_VULN_SCAN_TOKEN}"
     heartbeat:
