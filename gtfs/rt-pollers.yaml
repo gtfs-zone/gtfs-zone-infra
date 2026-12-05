@@ -97,7 +97,7 @@ spec:
     spec:
       containers:
         - name: rt-pollers
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.9.0
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.10.0
           env:
             - name: SOURCE
               value: buswhere
@@ -116,6 +116,9 @@ spec:
               value: https://raw.githubusercontent.com/columbia-county-ny-transit/gtfs-generator/refs/heads/main/columbia_county_gtfs.zip
             - name: RT_API_INGEST_URL
               value: http://gtfs-api:8000
+            # Read at startup to resume each bus's trip.
+            - name: RESUME_URL
+              value: http://gtfs-api:8000/columbia-county/vehicle_positions.json
             - name: INGEST_API_TOKEN
               valueFrom:
                 secretKeyRef:
