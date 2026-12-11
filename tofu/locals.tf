@@ -9,7 +9,7 @@ locals {
   #   live:  the custom domain and rules exist
   static_hosts = {
     rt-archive = { bucket = "gtfs-zone-rt-archive", index = false, cors = true, live = true }
-    data       = { bucket = "gtfs-zone-data", index = false, cors = true, live = true }
+    data       = { bucket = "gtfs-zone-data", index = true, cors = true, live = true }
     sites      = { bucket = "gtfs-zone-sites", index = true, cors = false, live = true }
   }
 
