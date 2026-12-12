@@ -312,11 +312,11 @@ spec:
         - name: meta
           hostPath:
             path: /srv/garage/meta
-            type: DirectoryOrCreate
+            type: Directory
         - name: data
           hostPath:
             path: /srv/garage/data
-            type: DirectoryOrCreate
+            type: Directory
 ---
 apiVersion: batch/v1
 kind: Job

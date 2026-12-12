@@ -414,11 +414,13 @@ and enables website access where a bucket is served over HTTP; Garage refuses
 every S3 call until that runs.
 
 Garage keeps one copy of every block, in `/srv/garage` on the node's disk
-(a hostPath, not a Longhorn volume), and fsyncs data and metadata before
-acknowledging a write. The `garage-scrub` CronJob scrubs every block on
-Sundays at 01:00 UTC and then purges every object still using a block the
-scrub found corrupt or missing, since there is no other copy to repair it
-from. feed-catalog downloads a purged schedule zip again on its next run.
+(a hostPath, not a Longhorn volume; the pod does not start if the
+directories are missing, so Garage never starts empty by mistake), and
+fsyncs data and metadata before acknowledging a write. The `garage-scrub`
+CronJob scrubs every block on Sundays at 01:00 UTC and then purges every
+object still using a block the scrub found corrupt or missing, since there
+is no other copy to repair it from. feed-catalog downloads a purged
+schedule zip again on its next run.
 
 ### Source catalog
 
@@ -682,7 +684,10 @@ helm install argocd argo/argo-cd -n argocd --create-namespace --version 10.1.4 \
 # 2. give it the age key so it can decrypt secrets
 kubectl -n argocd create secret generic sops-age --from-file=keys.txt=age.key
 
-# 3. hand it the repo; everything else follows from the app-of-apps
+# 3. create Garage's directories on the node (hostPath type Directory)
+ssh <node> 'sudo mkdir -p /srv/garage/meta /srv/garage/data'
+
+# 4. hand it the repo; everything else follows from the app-of-apps
 kubectl apply -f apps/root.yaml
 ```
 
@@ -690,7 +695,7 @@ Watch it converge with `kubectl get app -n argocd`. Sync waves bring things up i
 order: storage/database operators → edge and DNS → issuers and secrets → the app.
 
 On a cold bootstrap, ArgoCD's `oidc.config` references the `argocd-oidc` Secret
-that step 3 is what creates, so the Keycloak login button does not work until
+that step 4 is what creates, so the Keycloak login button does not work until
 `infra-secrets` (wave 2) has synced. Use the local `admin` account until then;
 the `argocd-admins` group membership also has to be assigned by hand, since
 group membership is per-user and not part of the realm import.
