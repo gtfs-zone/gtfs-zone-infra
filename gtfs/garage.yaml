@@ -27,6 +27,11 @@ data:
     # first; Garage refuses to start with a factor it cannot satisfy.
     replication_factor = 1
 
+    # One copy of every block, so a write is only acknowledged once it is on
+    # disk.
+    data_fsync = true
+    metadata_fsync = true
+
     rpc_bind_addr = "[::]:3901"
     rpc_public_addr = "garage-0.garage.gtfs.svc.cluster.local:3901"
 
@@ -48,6 +53,47 @@ data:
 
     [admin]
     api_bind_addr = "[::]:3903"
+
+  # The weekly scrub, run by the CronJob below. With one copy of every block,
+  # a block the scrub finds corrupt or missing can never be repaired, so every
+  # object still using one is purged: a purged schedule zip is downloaded again
+  # by the next feed_fetch, anything else is gone.
+  scrub.sh: |
+    #!/bin/sh
+    set -eu
+
+    ADMIN="http://garage:3903/v2"
+
+    api() {
+      method="$1"; path="$2"; shift 2
+      curl -sS -f -X "$method" \
+        -H "Authorization: Bearer ${GARAGE_ADMIN_TOKEN}" \
+        -H "Content-Type: application/json" \
+        "${ADMIN}${path}" "$@"
+    }
+
+    last_completed() {
+      api POST "/GetWorkerVariable?node=self" -d '{"variable":"scrub-last-completed"}' \
+        | jq -r '.success[] | .["scrub-last-completed"] // ""'
+    }
+
+    before=$(last_completed)
+    echo "==> starting a scrub (last completed: ${before:-never})"
+    api POST "/LaunchRepairOperation?node=self" -d '{"repairType":{"scrub":"start"}}' >/dev/null
+
+    until [ "$(last_completed)" != "$before" ]; do
+      sleep 300
+    done
+    echo "==> scrub completed $(last_completed)"
+
+    hashes=$(api GET "/ListBlockErrors?node=self" \
+      | jq -c '[.success[][] | select(.refcount > 0) | .blockHash]')
+    if [ "$hashes" = "[]" ]; then
+      echo "==> no block in use has an error"
+      exit 0
+    fi
+    echo "==> purging $(echo "$hashes" | jq length) blocks: $hashes"
+    api POST "/PurgeBlocks?node=self" -d "$hashes" | jq -c '.success[]'
 
   # The init script, run by the Job below. Driven through Garage's admin API
   # rather than its CLI: the garage image is a single static binary with no
@@ -383,3 +429,42 @@ spec:
         - name: config
           configMap:
             name: garage-config
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: garage-scrub
+  namespace: gtfs
+spec:
+  # Sundays, finished well before the 09:00 UTC catalog run downloads again.
+  schedule: "0 1 * * 0"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      # A scrub of the 40 GB volume takes about 2 h at Garage's default
+      # tranquility.
+      activeDeadlineSeconds: 43200
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: scrub
+              image: alpine:3.21
+              command: ["/bin/sh", "-c"]
+              args:
+                - apk add --no-cache curl jq >/dev/null && exec /bin/sh /etc/garage/scrub.sh
+              env:
+                - name: GARAGE_ADMIN_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: gtfs-app-secrets
+                      key: GARAGE_ADMIN_TOKEN
+              volumeMounts:
+                - name: config
+                  mountPath: /etc/garage
+          volumes:
+            - name: config
+              configMap:
+                name: garage-config
