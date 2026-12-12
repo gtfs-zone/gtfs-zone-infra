@@ -413,7 +413,8 @@ hook) applies the single-node layout, creates the buckets, imports their keys
 and enables website access where a bucket is served over HTTP; Garage refuses
 every S3 call until that runs.
 
-Garage keeps one copy of every block and fsyncs data and metadata before
+Garage keeps one copy of every block, in `/srv/garage` on the node's disk
+(a hostPath, not a Longhorn volume), and fsyncs data and metadata before
 acknowledging a write. The `garage-scrub` CronJob scrubs every block on
 Sundays at 01:00 UTC and then purges every object still using a block the
 scrub found corrupt or missing, since there is no other copy to repair it
