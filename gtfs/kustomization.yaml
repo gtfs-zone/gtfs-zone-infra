@@ -31,6 +31,7 @@ resources:
 - feed-catalog
 - feed-catalog-migrate.yaml
 - ingressroutes.yaml
+- cloudflared.yaml
 # Written by feed-catalog's CI after it pushes, so what is deployed is the
 # digest of exactly what was built rather than a moving tag.
 images:
