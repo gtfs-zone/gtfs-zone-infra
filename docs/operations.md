@@ -10,7 +10,20 @@ mode 644, so no sudo.
 ssh kcfam 'export KUBECONFIG=/etc/rancher/k3s/k3s.yaml; kubectl -n argocd get pods'
 ```
 
-An SSH tunnel also works, but it has proven flaky under load (it died mid-run
+When the router's port forward to `ssh.kcfam.us` is down, SSH goes through the
+`kcfam` Cloudflare Tunnel (set up in the Zero Trust dashboard, connector in
+`gtfs/cloudflared.yaml`), which
+needs only outbound access from the node:
+
+```
+Host kcfam-cf
+  HostName ssh.gtfs.zone
+  User maxtkc
+  IdentityFile ~/.ssh/kcfam_ed25519
+  ProxyCommand cloudflared access ssh --hostname %h
+```
+
+A port-forward SSH tunnel also works, but it has proven flaky under load (it died mid-run
 during a helm upgrade and hung the openapi fetch):
 
 ```bash
