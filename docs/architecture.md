@@ -15,7 +15,8 @@ sidecar on the argocd-repo-server.
   platform component = adding one file here. Infra charts use the multi-source
   pattern: upstream chart + `$values/infra/<comp>/values.yaml` from this repo.
 - `infra/`: cluster platform pieces (Helm value overlays + a few raw CRs):
-  `longhorn/` (storage), `traefik/` (edge, host :80/:443), `cert-manager/`
+  `longhorn/` (storage), `traefik/` (edge, host :80/:443), `coredns/` (k3s
+  CoreDNS overrides), `cert-manager/`
   (operator values + `manifests/` Cloudflare DNS-01 ClusterIssuer &
   Certificate), `external-dns/` (Cloudflare provider), `cnpg/`
   (CloudNativePG operator), `argocd/` (ArgoCD's own Helm values + KSOPS sidecar,
@@ -62,7 +63,9 @@ Internet :80/:443
 ```
 
 TLS for `*.gtfs.zone` is owned end to end by cert-manager in the cluster; the
-edge only passes bytes through. `gtfs.zone`, `edit.gtfs.zone` and
+edge only passes bytes through. Inside the cluster, CoreDNS answers
+`id.gtfs.zone` and `id.kcfam.us` with Traefik's Service (`infra/coredns/`), so
+OIDC does not depend on hairpin NAT. `gtfs.zone`, `edit.gtfs.zone` and
 `viz.rt.gtfs.zone` are on GitHub Pages and never reach this machine.
 
 ## Ingest

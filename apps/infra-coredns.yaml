@@ -1,0 +1,29 @@
+## apps/infra-coredns.yaml: the `coredns-custom` ConfigMap (infra/coredns/)
+## that k3s's CoreDNS imports.
+##
+## Wave 1, beside infra-traefik: the rewrite points at its Service.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: infra-coredns
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/gtfs-zone/gtfs-zone-infra.git
+    targetRevision: main
+    path: infra/coredns
+    directory:
+      recurse: false
+      include: "*.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -1,0 +1,18 @@
+## infra/coredns/coredns-custom.yaml: k3s's CoreDNS imports every `*.override`
+## key of this ConfigMap into its main server block.
+##
+## Pods resolve the two Keycloak hosts to Traefik's ClusterIP instead of the
+## public IP, so OIDC clients (oauth2-proxies, filebrowser, ArgoCD) start
+## without hairpin NAT through the router. Traefik serves the same certificate
+## by SNI. Only the `id` hosts: Gatus keeps checking everything else through
+## the public URL. CoreDNS does not reload on a change here; restart it
+## (`kubectl -n kube-system rollout restart deploy coredns`).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  id-hosts.override: |
+    rewrite name exact id.gtfs.zone infra-traefik.traefik.svc.cluster.local
+    rewrite name exact id.kcfam.us infra-traefik.traefik.svc.cluster.local

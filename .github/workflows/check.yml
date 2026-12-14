@@ -64,7 +64,8 @@ jobs:
             rendered \
             apps \
             infra/argocd/manifests \
-            infra/cert-manager/manifests
+            infra/cert-manager/manifests \
+            infra/coredns
 
   commits:
     if: github.event_name == 'pull_request'

@@ -191,7 +191,10 @@ The in-cluster checks (Postgres, Redis, rt-traccar-receiver, the osmand port) fa
 under that local run, by design; the public ones are real. Public hostnames are
 checked by their real URL, not Service DNS, so a check exercises DNS, the edge
 passthrough and the cert; hairpin NAT back to `73.4.232.254` works from inside
-the cluster.
+the cluster while the router forwards 80/443. `id.gtfs.zone` and `id.kcfam.us`
+are the exception: CoreDNS rewrites them to Traefik's Service
+(`infra/coredns/`), so OIDC clients start even when the router has lost its
+forwards.
 
 **Whole-node outages** are caught outside the cluster, since Gatus dies with
 the node. The `gatus-heartbeat` CronJob (`gtfs/gatus/heartbeat-cronjob.yaml`)
