@@ -1,0 +1,79 @@
+# ── timetable-sites web ───────────────────────────────────────────────────────
+# The timetable sites' page server (gtfs-zone-timetable-sites web/) at
+# globe.gtfs.zone: renders every page on request from the site data under
+# sites.gtfs.zone/_data/, the R2 bucket timetable-sites publishes to. Stateless;
+# its only state is the two in-memory caches below.
+#
+# The image tag is a placeholder until the first web-v* release: that release's
+# CI records the digest in kustomization.yaml, as timetable-sites' does.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timetable-sites-web
+  namespace: gtfs
+  labels:
+    app: timetable-sites-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timetable-sites-web
+  template:
+    metadata:
+      labels:
+        app: timetable-sites-web
+    spec:
+      containers:
+        - name: timetable-sites-web
+          image: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web:web-v0.1.0
+          ports:
+            - name: http
+              containerPort: 4321
+          env:
+            - name: DATA_ORIGIN
+              value: https://sites.gtfs.zone
+            # The two caches hold response bytes outside the V8 heap; together
+            # with Node itself they must fit under the memory limit.
+            - name: DATA_CACHE_MB
+              value: "192"
+            - name: PAGE_CACHE_MB
+              value: "96"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 640Mi
+          # /_health is 503 while root.json cannot be read, which is the bucket's
+          # problem, not the pod's: liveness only checks that the port answers.
+          readinessProbe:
+            httpGet:
+              path: /_health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: timetable-sites-web
+  namespace: gtfs
+spec:
+  selector:
+    app: timetable-sites-web
+  ports:
+    - name: http
+      port: 4321
+      targetPort: http

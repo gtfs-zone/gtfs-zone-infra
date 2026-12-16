@@ -91,6 +91,7 @@ positions and an **empty `trip_updates.pb`**.
 | Cache | Redis (DB 0 oauth2-proxy, 1 rt-api + rt-traccar-receiver, 2 oauth2-proxy-admin, 3 celery broker, 4 celery result) |
 | Auth | Keycloak (OIDC, `id.gtfs.zone`, brokers GitHub/Google/GitLab) + two oauth2-proxy instances, each ForwardAuth via its own pair of Middlewares: `oauth2-proxy` (`oauth2-errors` + `oauth2-proxy`) admits any realm account and fronts `manage.rt`; `oauth2-proxy-admin` (`oauth2-admin-errors` + `oauth2-admin`) requires the `gtfs-admins` group and fronts `dagster`. Traccar is a separate Keycloak client with its own login, gated on the same group |
 | Application | rt-api (`gtfs-api` :8000 public, `gtfs-manager` :8001 protected), celery worker + beat |
+| Page server | timetable-sites-web (`globe.gtfs.zone`, :4321): timetable-sites' `web/` rendering pages on request from the site data at `sites.gtfs.zone/_data/` |
 | Ingest | Traccar, rt-traccar-receiver, rt-delay-estimator, rt-pollers ×2 |
 | Catalog | feed-catalog: Dagster webserver (`dagster.gtfs.zone`), daemon and code server, Postgres run storage, publishing to the `gtfs-zone-data` R2 bucket (`data.gtfs.zone`). timetable-sites is a second code location in the same instance (`timetable-sites-code`), publishing to the `gtfs-zone-sites` R2 bucket (`sites.gtfs.zone`) daily at 11:00 UTC |
 | Sites | nginx images in `sites/`, built by each repo's CI. The four map apps (edit, viz, manage.rt, list) share one app shell from `gtfs-zone-web-common` |
