@@ -1,11 +1,26 @@
 # ── timetable-sites web ───────────────────────────────────────────────────────
 # The timetable sites' page server (gtfs-zone-timetable-sites web/) at
 # globe.gtfs.zone: renders every page on request from the site data under
-# sites.gtfs.zone/_data/, the R2 bucket timetable-sites publishes to. Stateless;
-# its only state is the two in-memory caches below.
+# sites.gtfs.zone/_data/, the R2 bucket timetable-sites publishes to. Its state
+# is two in-memory caches and the rendered pages on the page-cache PVC, kept
+# across restarts and deploys of the same render code; the server prewarms
+# every page in pages.json into it. Losing the volume only costs renders.
 #
 # The image tag is a placeholder until the first web-v* release: that release's
 # CI records the digest in kustomization.yaml, as timetable-sites' does.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: timetable-sites-web-pages
+  namespace: gtfs
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 4Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,6 +30,9 @@ metadata:
     app: timetable-sites-web
 spec:
   replicas: 1
+  # One RWO volume: the old pod stops before the new one mounts it.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: timetable-sites-web
@@ -23,6 +41,9 @@ spec:
       labels:
         app: timetable-sites-web
     spec:
+      # A fresh Longhorn volume mounts root-owned; fsGroup lets uid 1000 write it.
+      securityContext:
+        fsGroup: 1000
       containers:
         - name: timetable-sites-web
           image: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web:web-v0.1.0
@@ -38,20 +59,35 @@ spec:
               value: "192"
             - name: PAGE_CACHE_MB
               value: "96"
+            # Pages on disk, bounded below the volume's 4Gi (about 10k pages
+            # of 10 KB to 1 MB each).
+            - name: PAGE_CACHE_DIR
+              value: /app/page-cache
+            - name: PAGE_CACHE_DISK_MB
+              value: "3072"
+          volumeMounts:
+            - name: pages
+              mountPath: /app/page-cache
           resources:
             requests:
               cpu: 50m
               memory: 256Mi
+            # A cold render of a large feed (VRR) and the prewarm took the
+            # process to about 870 MB measured locally.
             limits:
-              memory: 640Mi
+              memory: 1Gi
           # /_health is 503 while root.json cannot be read, which is the bucket's
           # problem, not the pod's: liveness only checks that the port answers.
+          # Renders run on the one Node thread, so a probe can wait behind a
+          # render of several seconds.
           readinessProbe:
             httpGet:
               path: /_health
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 6
           livenessProbe:
             tcpSocket:
               port: http
@@ -64,6 +100,10 @@ spec:
             runAsUser: 1000
             capabilities:
               drop: ["ALL"]
+      volumes:
+        - name: pages
+          persistentVolumeClaim:
+            claimName: timetable-sites-web-pages
 ---
 apiVersion: v1
 kind: Service
