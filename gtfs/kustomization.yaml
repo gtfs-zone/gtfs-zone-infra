@@ -27,6 +27,7 @@ resources:
 - rt-traccar-receiver.yaml
 - rt-delay-estimator
 - rt-pollers.yaml
+- timetable-sites-web.yaml
 - rt-archive
 - feed-catalog
 - feed-catalog-migrate.yaml

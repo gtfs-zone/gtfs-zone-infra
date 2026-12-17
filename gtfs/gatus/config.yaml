@@ -151,6 +151,19 @@ endpoints:
     alerts:
       - type: telegram
 
+  # The page server reports 503 while it cannot read root.json from
+  # sites.gtfs.zone, so this also covers the site data it serves.
+  - name: globe.gtfs.zone
+    group: Sites
+    url: https://globe.gtfs.zone/_health
+    interval: 120s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].ok == true"
+      - "[CERTIFICATE_EXPIRATION] > 240h"
+    alerts:
+      - type: telegram
+
   # ── Auth ────────────────────────────────────────────────────────────────────
   - name: Keycloak realm
     group: Auth

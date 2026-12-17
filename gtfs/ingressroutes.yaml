@@ -279,3 +279,24 @@ spec:
           port: 3000
   tls:
     secretName: gtfs-zone-tls
+---
+# The timetable sites' page server. Public, like the sites themselves.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: globe
+  namespace: gtfs
+  annotations:
+    external-dns.alpha.kubernetes.io/target: "73.4.232.254"
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`globe.gtfs.zone`)
+      kind: Rule
+      middlewares:
+        - name: compress
+      services:
+        - name: timetable-sites-web
+          port: 4321
+  tls:
+    secretName: gtfs-zone-tls
