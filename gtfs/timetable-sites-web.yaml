@@ -72,16 +72,22 @@ spec:
             requests:
               cpu: 50m
               memory: 256Mi
+            # A cold render of a large feed (VRR) and the prewarm took the
+            # process to about 870 MB measured locally.
             limits:
-              memory: 640Mi
+              memory: 1Gi
           # /_health is 503 while root.json cannot be read, which is the bucket's
           # problem, not the pod's: liveness only checks that the port answers.
+          # Renders run on the one Node thread, so a probe can wait behind a
+          # render of several seconds.
           readinessProbe:
             httpGet:
               path: /_health
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 6
           livenessProbe:
             tcpSocket:
               port: http
