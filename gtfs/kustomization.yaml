@@ -48,6 +48,6 @@ images:
 - digest: sha256:a48d3215d5e237ac4e8de19494062ca856e5912950fa659f4e6dd7d4286dbe92
   name: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites
   newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites
-- digest: sha256:dc1e1ae0436a5003191a073a7754bd3d7432e15fcc0672978b657b267f2c85ae
+- digest: sha256:40f63e4bb4482c5d1f70631ec3a43131e97c512bb54c94b8c728e1ae753eea44
   name: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
   newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
