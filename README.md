@@ -26,7 +26,7 @@ The stack is built from these open-source projects:
 | [gtfs-zone-homepage](https://github.com/gtfs-zone/gtfs-zone-homepage) | Static homepage at gtfs.zone |
 | [gtfs-zone-feed-catalog](https://github.com/gtfs-zone/gtfs-zone-feed-catalog) | Dagster pipeline: the GTFS source catalog, its reachability checks and logical feeds, published to data.gtfs.zone |
 | [gtfs-zone-feed-list](https://github.com/gtfs-zone/gtfs-zone-feed-list) | A mirror of the data.gtfs.zone artifacts, with a README of counts |
-| [gtfs-zone-editor](https://github.com/gtfs-zone/gtfs-zone-editor) | GTFS editor at edit.gtfs.zone |
+| [gtfs-zone-editor](https://github.com/OpenRailAssociation/gtfs-zone-editor) | GTFS editor at edit.gtfs.zone |
 | [gtfs-zone-rt-viewer](https://github.com/gtfs-zone/gtfs-zone-rt-viewer) | Realtime visualiser at viz.rt.gtfs.zone |
 | [gtfs-zone-rt-manager](https://github.com/gtfs-zone/gtfs-zone-rt-manager) | Admin SPA at manage.rt.gtfs.zone, on rt-api's JSON API |
 | [gtfs-zone-timetable-sites](https://github.com/gtfs-zone/gtfs-zone-timetable-sites) | Static timetable sites at sites.gtfs.zone, a Dagster code location in feed-catalog's instance |
