@@ -136,5 +136,11 @@ Each of these cost real debugging time.
   Grouping is by URL and host/path shape only, so unrelated systems that share a
   download URL become one feed (the largest group seen is 9, PTV's nested zips on
   one download). The fix belongs in feed-catalog.
+- **An outage that cuts the node's egress (WAN or DNS) is alerted only by
+  healthchecks.io.** Gatus does not queue an alert it fails to send: the alert
+  stays untriggered and is retried only on the next failing check, so if the
+  outage clears first, nothing is sent and no "resolved" follows. The failures
+  still show on the status page. Seen 2026-12-02: a 3 min WAN loss, four alerts
+  failed on `lookup api.telegram.org ... server misbehaving`.
 - No backups yet. CNPG scheduled backups + Longhorn snapshots are the obvious
   next step now that Traccar keeps durable position history.
