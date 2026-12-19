@@ -12,6 +12,10 @@ load_from:
       port: 4000
       location_name: timetable_sites
   - grpc_server:
+      host: timetable-sites-ui-code
+      port: 4000
+      location_name: timetable_sites_ui
+  - grpc_server:
       host: crimes-code
       port: 4000
       location_name: crimes

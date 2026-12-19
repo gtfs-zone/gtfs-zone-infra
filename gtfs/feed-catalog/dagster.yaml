@@ -28,15 +28,15 @@ run_launcher:
 #   run, and a daily catalog run that overruns a day must not have a second
 #   copy of itself hammering forty thousand origins. Every run carries
 #   `dagster/code_location`, whatever launched it.
-# - one `gtfs.zone/memory: heavy` run: the sites and crimes jobs carry the tag,
-#   and their worker pools (about 9 and 5 GiB at peak) do not both fit beside
-#   the rest of the node.
+# - one `gtfs.zone/memory: heavy` run: the sites, sites UI and crimes jobs carry
+#   the tag, and no two of their worker pools (the sites' and crimes' peak at
+#   about 9 and 5 GiB) fit beside the rest of the node.
 # max_concurrent_runs is a backstop at one run per code location.
 run_coordinator:
   module: dagster._core.run_coordinator
   class: QueuedRunCoordinator
   config:
-    max_concurrent_runs: 4
+    max_concurrent_runs: 5
     tag_concurrency_limits:
       - key: dagster/code_location
         value:
@@ -78,6 +78,7 @@ python_logs:
   managed_python_loggers:
     - gtfs_zone_feed_catalog
     - gtfs_zone_timetable_sites
+    - gtfs_zone_timetable_sites_pages
     - gtfs_zone_crimes
     - gtfs_zone_rt_archive
 
