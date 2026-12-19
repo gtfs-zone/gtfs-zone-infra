@@ -125,7 +125,7 @@ of old versions). Credentials:
 
 | Host | Bucket | Writer | Writer key |
 |---|---|---|---|
-| `sites.gtfs.zone` | `gtfs-zone-sites` | timetable-sites | `TIMETABLE_SITES_R2_*` |
+| `sites.gtfs.zone` | `gtfs-zone-sites` | none; no longer updated, globe.gtfs.zone replaces it | `TIMETABLE_SITES_R2_*` |
 | `data.gtfs.zone` | `gtfs-zone-data` | feed-catalog | `FEED_CATALOG_R2_*` |
 | `rt-archive.gtfs.zone` | `gtfs-zone-rt-archive` | rt-archive TIDES build | `RT_ARCHIVE_TIDES_R2_*` |
 
