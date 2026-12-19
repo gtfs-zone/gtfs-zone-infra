@@ -121,6 +121,8 @@ data:
     gtfs-zips feed-catalog-zips FEED_CATALOG_ZIPS_S3_ACCESS_KEY FEED_CATALOG_ZIPS_S3_SECRET_KEY no no yes
     gtfs-zips timetable-sites-zips TIMETABLE_SITES_ZIPS_S3_ACCESS_KEY TIMETABLE_SITES_ZIPS_S3_SECRET_KEY no no no
     gtfs-zips crimes-zips CRIMES_ZIPS_S3_ACCESS_KEY CRIMES_ZIPS_S3_SECRET_KEY no no no
+    globe.gtfs.zone timetable-sites-globe TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY TIMETABLE_SITES_GLOBE_S3_SECRET_KEY yes no yes
+    globe.gtfs.zone timetable-sites-ui TIMETABLE_SITES_UI_S3_ACCESS_KEY TIMETABLE_SITES_UI_S3_SECRET_KEY yes no yes
     "
 
     api() {
@@ -414,6 +416,28 @@ spec:
                 secretKeyRef:
                   name: gtfs-app-secrets
                   key: CRIMES_ZIPS_S3_SECRET_KEY
+            # timetable-sites' data pair on the globe.gtfs.zone bucket.
+            - name: TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY
+            - name: TIMETABLE_SITES_GLOBE_S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_GLOBE_S3_SECRET_KEY
+            # The sites UI code location's pair on the globe.gtfs.zone bucket.
+            - name: TIMETABLE_SITES_UI_S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_UI_S3_ACCESS_KEY
+            - name: TIMETABLE_SITES_UI_S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_UI_S3_SECRET_KEY
           volumeMounts:
             - name: config
               mountPath: /etc/garage
