@@ -21,10 +21,13 @@ locals {
     pages_rt      = { name = "_github-pages-challenge-gtfs-zone.rt.${local.zone}", type = "TXT", content = "\"9b8d96dfaeb744f806603de08518d1\"" }
     google_verify = { name = local.zone, type = "TXT", content = "\"google-site-verification=v51TLE5S8axq3-3sERroQvHRWTbSZwzdtYaD7NpvBcY\"" }
 
-    # Porkbun email forwarding.
-    spf = { name = local.zone, type = "TXT", content = "\"v=spf1 include:_spf.porkbun.com ~all\"" }
-    mx1 = { name = local.zone, type = "MX", content = "fwd1.porkbun.com", priority = 10 }
-    mx2 = { name = local.zone, type = "MX", content = "fwd2.porkbun.com", priority = 20 }
+    # Mail on OpenRail's Uberspace (user oragtfs); values from
+    # `uberspace mail domain show gtfs.zone`.
+    spf            = { name = local.zone, type = "TXT", content = "\"v=spf1 include:spf.uberspace.de ~all\"" }
+    mx             = { name = local.zone, type = "MX", content = "in-mx.uberspace.de", priority = 10 }
+    uberspace_mail = { name = local.zone, type = "TXT", content = "\"uberspace-mail-q9nHTksCiC\"" }
+    dkim1          = { name = "uberspace1._domainkey.${local.zone}", type = "CNAME", content = "dkim1.uberspace.de" }
+    dkim2          = { name = "uberspace2._domainkey.${local.zone}", type = "CNAME", content = "dkim2.uberspace.de" }
   }
 }
 
