@@ -244,7 +244,7 @@ spec:
       labels:
         app: garage
     spec:
-      # Garage writes as root in its image; the Longhorn volume mounts
+      # Garage writes as root in its image and the host directories are
       # root-owned, so nothing needs fixing up here. Kept explicit so a future
       # image that drops privileges fails visibly rather than silently.
       securityContext:
@@ -306,25 +306,17 @@ spec:
         - name: config
           configMap:
             name: garage-config
-  volumeClaimTemplates:
-    - metadata:
-        name: meta
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        storageClassName: longhorn
-        resources:
-          requests:
-            # Grown from 2Gi by patching the live PVC: volumeClaimTemplates are
-            # immutable, so the StatefulSet was orphan-deleted and recreated.
-            storage: 10Gi
-    - metadata:
-        name: data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        storageClassName: longhorn
-        resources:
-          requests:
-            storage: 40Gi
+        # Directories on the node's /srv disk, not Longhorn volumes: with one
+        # node and one replica Longhorn adds a block layer and no second copy.
+        # Not local-path either, which lives on the small /var.
+        - name: meta
+          hostPath:
+            path: /srv/garage/meta
+            type: Directory
+        - name: data
+          hostPath:
+            path: /srv/garage/data
+            type: Directory
 ---
 apiVersion: batch/v1
 kind: Job
