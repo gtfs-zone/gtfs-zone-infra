@@ -29,7 +29,8 @@ metadata:
   labels:
     app: timetable-sites-web
 spec:
-  replicas: 1
+  # OOM-loops on prewarm; globe.gtfs.zone moves to static pages on Garage.
+  replicas: 0
   # One RWO volume: the old pod stops before the new one mounts it.
   strategy:
     type: Recreate

@@ -152,8 +152,10 @@ endpoints:
       - type: telegram
 
   # The page server reports 503 while it cannot read root.json from
-  # sites.gtfs.zone, so this also covers the site data it serves.
+  # sites.gtfs.zone, so this also covers the site data it serves. Off while
+  # the page server is scaled to 0.
   - name: globe.gtfs.zone
+    enabled: false
     group: Sites
     url: https://globe.gtfs.zone/_health
     interval: 120s
