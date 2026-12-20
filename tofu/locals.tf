@@ -20,10 +20,12 @@ locals {
 
   # Origins allowed to use the CORS proxy on cors.gtfs.zone: the app hosts,
   # their workers.dev previews (pr-<n>-<worker> and version aliases; "*"
-  # matches one host label in the Worker), and local dev servers on any port.
+  # matches one host label in the Worker), PR previews on the Uberspace (one
+  # origin, a path per PR), and local dev servers on any port.
   cors_proxy_origins = concat(
     [for h in ["edit", "viz.rt", "sites", "manage.rt", "diff"] : "https://${h}.${local.zone}"],
     [for a in local.apps : "https://*-${a.worker}.${local.workers_dev}"],
+    ["https://oragtfs.uber.space"],
     ["http://localhost:*", "http://127.0.0.1:*"],
   )
 }
