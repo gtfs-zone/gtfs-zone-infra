@@ -17,7 +17,7 @@ sidecar on the argocd-repo-server.
 - `infra/`: cluster platform pieces (Helm value overlays + a few raw CRs):
   `longhorn/` (storage), `traefik/` (edge, host :80/:443), `coredns/` (k3s
   CoreDNS overrides), `cert-manager/`
-  (operator values + `manifests/` Cloudflare DNS-01 ClusterIssuer &
+  (operator values + `manifests/` DNS-01 ClusterIssuer via kcfam.us &
   Certificate), `external-dns/` (Cloudflare provider), `cnpg/`
   (CloudNativePG operator), `argocd/` (ArgoCD's own Helm values + KSOPS sidecar,
   plus `manifests/` for its Certificate + IngressRoute), and `secrets/`
@@ -59,7 +59,7 @@ Internet :80/:443
           archive.rt (Garage s3_web :3902), dagster (oauth2-proxy-admin),
           list (from sites/)
           (+ argocd, in the argocd namespace)
-     cert-manager (Cloudflare DNS-01), external-dns, Longhorn, CNPG, ArgoCD
+     cert-manager (DNS-01 in kcfam.us), external-dns, Longhorn, CNPG, ArgoCD
 ```
 
 TLS for `*.gtfs.zone` is owned end to end by cert-manager in the cluster; the
@@ -84,7 +84,7 @@ positions and an **empty `trip_updates.pb`**.
 | Layer | What runs |
 |---|---|
 | Edge | Traefik (Helm), `web` and `websecure` on host :80/:443; `IngressRoute`/`Middleware` CRDs |
-| TLS / DNS | Cloudflare DNS; cert-manager (Cloudflare DNS-01); external-dns (Cloudflare provider); hand-kept records in `tofu/` |
+| TLS / DNS | Cloudflare DNS; cert-manager (DNS-01 in kcfam.us); external-dns (Cloudflare provider); hand-kept records in `tofu/` |
 | Storage | Longhorn (default StorageClass, 1 replica) |
 | Object storage | Garage (single-node StatefulSet on hostPath `/srv/garage`; `garage-init` PostSync Job applies the layout, buckets and keys; `garage-scrub` CronJob scrubs weekly and purges unrepairable objects), each bucket with its own key: `gtfs-feeds` (uploaded zips), `gtfs-zips` (feed-catalog's latest copy of every catalog schedule), `rt-archive` (raw RT captures) and `crimes.gtfs.zone`, S3 API cluster-internal only. Public static hosts `data`, `sites` and `rt-archive.gtfs.zone` are Cloudflare R2 buckets on custom domains, managed in `tofu/` |
 | Database | CloudNativePG `Cluster` `postgres` -> `rt_api`, `keycloak`, `traccar`, `feed_catalog` databases |

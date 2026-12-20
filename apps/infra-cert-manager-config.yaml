@@ -1,5 +1,5 @@
 ## apps/infra-cert-manager-config.yaml: cert-manager configuration objects:
-## the Let's Encrypt `ClusterIssuer` (Cloudflare DNS-01) and the `*.gtfs.zone`
+## the Let's Encrypt `ClusterIssuer` (DNS-01 via kcfam.us) and the `*.gtfs.zone`
 ## `Certificate` (raw manifests under infra/cert-manager/manifests/).
 ##
 ## Wave 2: after cert-manager's CRDs exist. The Certificate targets the `gtfs`

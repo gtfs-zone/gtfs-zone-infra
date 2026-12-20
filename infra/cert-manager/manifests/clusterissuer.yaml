@@ -1,9 +1,18 @@
 ## infra/cert-manager/manifests/clusterissuer.yaml
 ##
-## Let's Encrypt production issuer that solves DNS-01 challenges through
-## cert-manager's built-in Cloudflare solver. The token comes from the
-## `cloudflare-api-token` Secret in the cert-manager namespace
-## (infra/secrets/cloudflare-cert-manager.enc.yaml).
+## Let's Encrypt production issuer that solves DNS-01 challenges in kcfam.us,
+## through the Porkbun webhook that kcfam-infra installs. gtfs.zone's DNS is
+## run by OpenRail (openrail-dns), which has no API cert-manager can write
+## to, so each `_acme-challenge` name there is a CNAME into kcfam.us and
+## `cnameStrategy: Follow` writes the TXT record at the CNAME's target:
+##
+##   _acme-challenge.gtfs.zone         -> _acme-challenge.gtfs-zone.kcfam.us
+##   _acme-challenge.rt.gtfs.zone      -> _acme-challenge.rt.gtfs-zone.kcfam.us
+##   _acme-challenge.argocd.gtfs.zone  -> _acme-challenge.argocd.gtfs-zone.kcfam.us
+##
+## A dnsName without its CNAME fails its challenge. The Porkbun keys are the
+## `porkbun-secret` Secret in the cert-manager namespace, from kcfam-infra
+## (home/cert-manager/porkbun.enc.yaml).
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -16,7 +25,15 @@ spec:
       name: letsencrypt-account-key
     solvers:
       - dns01:
-          cloudflare:
-            apiTokenSecretRef:
-              name: cloudflare-api-token
-              key: api-token
+          cnameStrategy: Follow
+          webhook:
+            # groupName in kcfam-infra's home/cert-manager/webhook-values.yaml.
+            groupName: porkbun.talinx.dev
+            solverName: porkbun
+            config:
+              apiKey:
+                name: porkbun-secret
+                key: API_KEY
+              secretApiKey:
+                name: porkbun-secret
+                key: API_SECRET

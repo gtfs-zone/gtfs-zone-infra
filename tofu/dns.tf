@@ -28,6 +28,11 @@ locals {
     uberspace_mail = { name = local.zone, type = "TXT", content = "\"uberspace-mail-q9nHTksCiC\"" }
     dkim1          = { name = "uberspace1._domainkey.${local.zone}", type = "CNAME", content = "dkim1.uberspace.de" }
     dkim2          = { name = "uberspace2._domainkey.${local.zone}", type = "CNAME", content = "dkim2.uberspace.de" }
+
+    # cert-manager solves DNS-01 in kcfam.us (infra/cert-manager/manifests/clusterissuer.yaml).
+    acme_root   = { name = "_acme-challenge.${local.zone}", type = "CNAME", content = "_acme-challenge.gtfs-zone.kcfam.us" }
+    acme_rt     = { name = "_acme-challenge.rt.${local.zone}", type = "CNAME", content = "_acme-challenge.rt.gtfs-zone.kcfam.us" }
+    acme_argocd = { name = "_acme-challenge.argocd.${local.zone}", type = "CNAME", content = "_acme-challenge.argocd.gtfs-zone.kcfam.us" }
   }
 }
 
