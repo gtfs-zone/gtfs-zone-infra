@@ -597,7 +597,8 @@ PGPASSWORD="$(kubectl -n gtfs get secret postgres-rt-api -o jsonpath='{.data.pas
   `--disable traefik`; this repo brings its own via Helm) and `open-iscsi`
   enabled for Longhorn.
 - **A domain whose DNS is hosted on [Cloudflare](https://www.cloudflare.com/)**
-  (Free plan), used by cert-manager (DNS-01), external-dns and `tofu/`.
+  (Free plan), used by external-dns and `tofu/`. cert-manager solves DNS-01
+  in kcfam.us through CNAMEs (`infra/cert-manager/manifests/clusterissuer.yaml`).
 - **At least one OAuth provider** (GitHub, GitLab, or Google) for user login.
 - Local tooling: `kubectl`, `helm`, `kustomize`, `sops`, `age`, `ksops`, `tofu`.
 
@@ -653,8 +654,8 @@ recreate of the Secret must keep both.
 
 Populate at minimum:
 
-- `infra/secrets/`: the Cloudflare API token, once per consuming namespace
-  (`cert-manager` uses `api-token`, `external-dns` uses `CF_API_TOKEN`), plus `argocd-oidc.enc.yaml`
+- `infra/secrets/`: the Cloudflare API token for external-dns
+  (`CF_API_TOKEN`), plus `argocd-oidc.enc.yaml`
   (`clientSecret`), which argocd-server reads for Keycloak SSO. It must equal
   `KEYCLOAK_ARGOCD_CLIENT_SECRET` in `gtfs-app-secrets`, and must exist before
   ArgoCD starts with `oidc.config` set.
