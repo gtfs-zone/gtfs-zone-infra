@@ -452,16 +452,16 @@ metadata:
   name: garage-scrub
   namespace: gtfs
 spec:
-  # Sundays, finished well before the 09:00 UTC catalog run downloads again.
+  # Sundays. A run lasts into the afternoon, past the 09:00 UTC catalog run.
   schedule: "0 1 * * 0"
   timeZone: Etc/UTC
   concurrencyPolicy: Forbid
   jobTemplate:
     spec:
       backoffLimit: 0
-      # A scrub of the 40 GB volume takes about 2 h at Garage's default
-      # tranquility.
-      activeDeadlineSeconds: 43200
+      # A scrub takes about 14 h at Garage's default tranquility and grows with
+      # the data; the purge only starts after it.
+      activeDeadlineSeconds: 86400
       template:
         spec:
           restartPolicy: Never

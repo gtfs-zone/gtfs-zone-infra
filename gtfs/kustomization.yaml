@@ -39,7 +39,7 @@ images:
 - digest: sha256:a2c6325788d46889188f261d1d9677a3b32cc1b6416eb14e334cfb11469e3ab8
   name: ghcr.io/gtfs-zone/gtfs-zone-crimes
   newName: ghcr.io/gtfs-zone/gtfs-zone-crimes
-- digest: sha256:c95ea0b384f0b868c56cd4d9fa398e5e595891ffc206367b9e6a7b620df95706
+- digest: sha256:194eba562328dc76a95b4038f028fb96ced808c5613b5c121f39f97d79ac0456
   name: ghcr.io/gtfs-zone/gtfs-zone-feed-catalog
   newName: ghcr.io/gtfs-zone/gtfs-zone-feed-catalog
 - digest: sha256:ee49a4d752bdff212367a355d5bc259e349cc116a33ac3cbe2e6da59f054ba6d
@@ -48,7 +48,7 @@ images:
 - digest: sha256:817952aabaf056b745b6c44f3b0c7f282b3d324bae9966aa946eb8638200a261
   name: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites
   newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites
-- digest: sha256:e4603c492c960e78619ce4350dcefa1f9110c2d883071dfc9393b73617437ea4
+- digest: sha256:00cbe6b6c9a2c2ac4fb71086361f7b60074d761efc2cb849e8a9003b86e1a197
   name: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
   newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
 - digest: sha256:e4603c492c960e78619ce4350dcefa1f9110c2d883071dfc9393b73617437ea4
