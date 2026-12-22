@@ -3,8 +3,8 @@
 # globe.gtfs.zone: renders every page on request from the site data under
 # sites.gtfs.zone/_data/, the R2 bucket timetable-sites publishes to. Its state
 # is two in-memory caches and the rendered pages on the page-cache PVC, kept
-# across restarts and deploys of the same render code; the server prewarms
-# every page in pages.json into it. Losing the volume only costs renders.
+# across restarts and deploys of the same render code. Losing the volume only
+# costs renders.
 #
 # The image tag is a placeholder until the first web-v* release: that release's
 # CI records the digest in kustomization.yaml, as timetable-sites' does.
@@ -29,8 +29,7 @@ metadata:
   labels:
     app: timetable-sites-web
 spec:
-  # OOM-loops on prewarm; globe.gtfs.zone moves to static pages on Garage.
-  replicas: 0
+  replicas: 1
   # One RWO volume: the old pod stops before the new one mounts it.
   strategy:
     type: Recreate
@@ -66,6 +65,11 @@ spec:
               value: /app/page-cache
             - name: PAGE_CACHE_DISK_MB
               value: "3072"
+            # Prewarming every page in pages.json renders the largest feed
+            # pages (Chennai: 4,705 route files, about 184 MB of heap) back to
+            # back, past the memory limit; pages render when first asked for.
+            - name: PAGE_PREWARM
+              value: "0"
           volumeMounts:
             - name: pages
               mountPath: /app/page-cache
@@ -73,10 +77,10 @@ spec:
             requests:
               cpu: 50m
               memory: 256Mi
-            # A cold render of a large feed (VRR) and the prewarm took the
-            # process to about 870 MB measured locally.
+            # A cold render of a large feed (VRR) took the process to about
+            # 870 MB measured locally.
             limits:
-              memory: 1Gi
+              memory: 2Gi
           # /_health is 503 while root.json cannot be read, which is the bucket's
           # problem, not the pod's: liveness only checks that the port answers.
           # Renders run on the one Node thread, so a probe can wait behind a
