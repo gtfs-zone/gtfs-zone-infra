@@ -6,8 +6,9 @@
 # across restarts and deploys of the same render code. Losing the volume only
 # costs renders.
 #
-# The image tag is a placeholder until the first web-v* release: that release's
-# CI records the digest in kustomization.yaml, as timetable-sites' does.
+# The image name is a placeholder that kustomization.yaml maps to one digest of
+# gtfs-zone-timetable-sites-web: web-v* releases record theirs under the real
+# image name for the UI code location, and their image has no page server.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -46,7 +47,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: timetable-sites-web
-          image: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web:web-v0.1.0
+          image: timetable-sites-page-server
           ports:
             - name: http
               containerPort: 4321

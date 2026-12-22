@@ -1,0 +1,106 @@
+# Copies the sites data from the R2 bucket gtfs-zone-sites into the Garage
+# website bucket globe.gtfs.zone. Not in any kustomization: applied by hand
+# while the data side still writes to R2, then deleted. A repeat run only sends
+# what changed, so it tops up an earlier copy.
+#
+# slugs.json and aliases.json must arrive before the data side writes to
+# Garage: without them slugs can be reassigned and shared URLs break. Never run
+# it after the data side has written to Garage: R2's older copies would replace
+# the newer ones.
+#
+# Every run needs a new temporary Garage key with write on the bucket, in a new
+# Secret globe-r2-copy (keys ACCESS_KEY, SECRET_KEY); delete both afterwards.
+# Run it with no timetable-sites run in flight, so R2 does not change under it.
+#
+#   kubectl -n gtfs exec garage-0 -- /garage key create globe-r2-copy
+#   kubectl -n gtfs exec garage-0 -- /garage bucket allow \
+#     --read --write globe.gtfs.zone --key globe-r2-copy
+#   kubectl -n gtfs create secret generic globe-r2-copy \
+#     --from-literal=ACCESS_KEY=<key id> --from-literal=SECRET_KEY=<secret key>
+#   kubectl -n gtfs apply -f scripts/globe-r2-copy.yaml
+#   kubectl -n gtfs logs -f job/globe-r2-copy
+#   kubectl -n gtfs delete -f scripts/globe-r2-copy.yaml
+#   kubectl -n gtfs delete secret globe-r2-copy
+#   kubectl -n gtfs exec garage-0 -- /garage key delete --yes globe-r2-copy
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: globe-r2-copy
+  namespace: gtfs
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: rclone
+          image: rclone/rclone:1.68.2
+          args:
+            - copy
+            - r2:gtfs-zone-sites
+            - garage:globe.gtfs.zone
+            - --include=/_data/v1/**
+            - --include=/_lines/**
+            - --include=/_content/**
+            - --include=/slugs.json
+            - --include=/aliases.json
+            # Keeps Content-Type and Cache-Control as the data side set them.
+            - --metadata
+            - --fast-list
+            - --transfers=16
+            - --checkers=32
+            # The key has no owner grant, so CreateBucket would be refused.
+            - --s3-no-check-bucket
+            - --stats=60s
+            - --stats-one-line
+            - --stats-log-level=NOTICE
+          env:
+            - name: HOME
+              value: /tmp
+            - name: RCLONE_CONFIG_R2_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_R2_PROVIDER
+              value: Cloudflare
+            - name: RCLONE_CONFIG_R2_ENDPOINT
+              value: https://58bb5ad547881e71cebb0516eaa25de8.r2.cloudflarestorage.com
+            - name: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_R2_ACCESS_KEY
+            - name: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_R2_SECRET_KEY
+            - name: RCLONE_CONFIG_GARAGE_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_GARAGE_PROVIDER
+              value: Other
+            - name: RCLONE_CONFIG_GARAGE_ENDPOINT
+              value: http://garage:3900
+            - name: RCLONE_CONFIG_GARAGE_REGION
+              value: garage
+            - name: RCLONE_CONFIG_GARAGE_FORCE_PATH_STYLE
+              value: "true"
+            - name: RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: globe-r2-copy
+                  key: ACCESS_KEY
+            - name: RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: globe-r2-copy
+                  key: SECRET_KEY
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
