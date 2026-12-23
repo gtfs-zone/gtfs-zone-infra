@@ -1,0 +1,124 @@
+# ── timetable-sites UI (Dagster code location) ────────────────────────────────
+# Renders globe.gtfs.zone's pages and frontend assets from the site data the
+# timetable_sites code location publishes, into the same Garage website bucket
+# that serves them. It never reads a schedule; the data side never writes HTML.
+# Another code location in feed-catalog's Dagster instance, like
+# timetable-sites-code: runs execute inside this pod (DefaultRunLauncher), so
+# the memory limit covers PAGES_WORKERS heaps of PAGES_WORKER_HEAP_MB plus about
+# 2Gi for the renderer's main thread, buffers outside the heaps, the run
+# process and the code server.
+#
+# The image is the sites `web/` build (Python with Dagster, Node and the built
+# frontend), whose CI records its digest in gtfs/kustomization.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timetable-sites-ui-code
+  namespace: gtfs
+  labels:
+    app: timetable-sites-ui-code
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timetable-sites-ui-code
+  template:
+    metadata:
+      labels:
+        app: timetable-sites-ui-code
+    spec:
+      containers:
+        - name: timetable-sites-ui
+          image: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
+          command:
+            - dagster
+            - api
+            - grpc
+            - -h
+            - 0.0.0.0
+            - -p
+            - "4000"
+            - -m
+            - gtfs_zone_timetable_sites_pages.definitions
+          ports:
+            - name: grpc
+              containerPort: 4000
+          env:
+            - name: DAGSTER_HOME
+              value: /app/dagster_home
+            - name: POSTGRES_FEED_CATALOG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-feed-catalog
+                  key: password
+            - name: DATABASE_URL
+              value: postgresql://feed_catalog:$(POSTGRES_FEED_CATALOG_PASSWORD)@postgres-rw:5432/feed_catalog
+            # Where pages and assets are written: the bucket Garage serves at
+            # globe.gtfs.zone, over the S3 API.
+            - name: S3_ENDPOINT
+              value: http://garage:3900
+            - name: S3_BUCKET
+              value: globe.gtfs.zone
+            - name: S3_REGION
+              value: garage
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_UI_S3_ACCESS_KEY
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: TIMETABLE_SITES_UI_S3_SECRET_KEY
+            # Where the published site data is read from: Garage's website
+            # endpoint in-cluster, which picks the bucket by Host, so requests
+            # carry DATA_HOST. Going through globe.gtfs.zone itself would
+            # hairpin through the router.
+            - name: DATA_ORIGIN
+              value: http://garage:3902
+            - name: DATA_HOST
+              value: globe.gtfs.zone
+            # Render threads, each capped at this much V8 heap.
+            - name: PAGES_WORKERS
+              value: "3"
+            - name: PAGES_WORKER_HEAP_MB
+              value: "1024"
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 5Gi
+          volumeMounts:
+            - name: dagster-config
+              mountPath: /app/dagster_home/dagster.yaml
+              subPath: dagster.yaml
+              readOnly: true
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: dagster-config
+          configMap:
+            name: feed-catalog-dagster
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: timetable-sites-ui-code
+  namespace: gtfs
+spec:
+  selector:
+    app: timetable-sites-ui-code
+  ports:
+    - name: grpc
+      port: 4000
+      targetPort: grpc
