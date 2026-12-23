@@ -1,0 +1,86 @@
+# Copies globe.gtfs.zone's slugs.json and aliases.json to R2 daily, before the
+# 09:00 UTC catalog run. They pin the slug in every shared URL and cannot be
+# rebuilt; everything else in the bucket can. One folder per day of the month,
+# so the last month is kept with nothing to prune. To restore, stop the
+# timetable-sites sensors first, then copy both files back to the bucket root.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: globe-slugs-backup
+  namespace: gtfs
+spec:
+  schedule: "0 8 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+          containers:
+            - name: rclone
+              image: rclone/rclone:1.68.2
+              command:
+                - sh
+                - -euc
+                - |
+                  day=$(date -u +%d)
+                  # copyto, unlike copy with a filter, fails on a missing source
+                  for file in slugs.json aliases.json; do
+                    rclone copyto "garage:globe.gtfs.zone/$file" \
+                      "r2:gtfs-zone-sites/_backup/$day/$file" \
+                      --s3-no-check-bucket -v
+                  done
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: RCLONE_CONFIG_R2_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_R2_PROVIDER
+                  value: Cloudflare
+                - name: RCLONE_CONFIG_R2_ENDPOINT
+                  value: https://58bb5ad547881e71cebb0516eaa25de8.r2.cloudflarestorage.com
+                - name: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: gtfs-app-secrets
+                      key: TIMETABLE_SITES_R2_ACCESS_KEY
+                - name: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: gtfs-app-secrets
+                      key: TIMETABLE_SITES_R2_SECRET_KEY
+                - name: RCLONE_CONFIG_GARAGE_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_GARAGE_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_GARAGE_ENDPOINT
+                  value: http://garage:3900
+                - name: RCLONE_CONFIG_GARAGE_REGION
+                  value: garage
+                - name: RCLONE_CONFIG_GARAGE_FORCE_PATH_STYLE
+                  value: "true"
+                - name: RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: gtfs-app-secrets
+                      key: TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY
+                - name: RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: gtfs-app-secrets
+                      key: TIMETABLE_SITES_GLOBE_S3_SECRET_KEY
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 256Mi

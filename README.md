@@ -29,7 +29,7 @@ The stack is built from these open-source projects:
 | [gtfs-zone-editor](https://github.com/OpenRailAssociation/gtfs-zone-editor) | GTFS editor at edit.gtfs.zone |
 | [gtfs-zone-rt-viewer](https://github.com/gtfs-zone/gtfs-zone-rt-viewer) | Realtime visualiser at viz.rt.gtfs.zone |
 | [gtfs-zone-rt-manager](https://github.com/gtfs-zone/gtfs-zone-rt-manager) | Admin SPA at manage.rt.gtfs.zone, on rt-api's JSON API |
-| [gtfs-zone-timetable-sites](https://github.com/gtfs-zone/gtfs-zone-timetable-sites) | Static timetable sites at sites.gtfs.zone, a Dagster code location in feed-catalog's instance |
+| [gtfs-zone-timetable-sites](https://github.com/gtfs-zone/gtfs-zone-timetable-sites) | Timetable pages for every feed at globe.gtfs.zone: two Dagster code locations in feed-catalog's instance, one for the data and one for the pages |
 | [gtfs-zone-web-common](https://github.com/gtfs-zone/gtfs-zone-web-common) | Shared browser library and app shell for the editor, rt-viewer, and rt-manager |
 
 This repo provides the Kubernetes (k3s + ArgoCD) deployment that wires them
@@ -428,8 +428,8 @@ feed-catalog ingests Transitland Atlas and the Mobility Database once a day,
 checks whether each endpoint answers, keeps history per normalized URL in its
 own Postgres database, and publishes JSON to `data.gtfs.zone`. The frontends
 read those artifacts at runtime rather than shipping a catalog baked in at build
-time: the edit and viz load modals list `feeds.json`, and `sites.gtfs.zone`
-builds a timetable site per feed.
+time: the edit and viz load modals list `feeds.json`, and `globe.gtfs.zone`
+has a timetable page per feed.
 
 ```mermaid
 flowchart LR
@@ -440,7 +440,7 @@ flowchart LR
     pg[("Postgres<br>feed_catalog")]
     bucket[("data.gtfs.zone<br>R2 bucket")]
     edit["edit / viz<br>load modal"]
-    sites["sites.gtfs.zone"]
+    sites["globe.gtfs.zone"]
 
     tl & mdb & ex --> gc
     gc -->|"check history"| pg

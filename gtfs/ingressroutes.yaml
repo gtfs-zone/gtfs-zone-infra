@@ -280,7 +280,9 @@ spec:
   tls:
     secretName: gtfs-zone-tls
 ---
-# The timetable sites' page server. Public, like the sites themselves.
+# globe.gtfs.zone: pre-rendered pages, assets, site data and tiles, all from
+# the globe.gtfs.zone website bucket on Garage's web endpoint, which picks the
+# bucket by the Host header Traefik passes through.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -291,12 +293,19 @@ metadata:
 spec:
   entryPoints: [websecure]
   routes:
+    # Tiles are read in byte ranges and are compressed inside the archive
+    # already; kept away from `compress` so a 206 goes out as Garage sent it.
+    - match: Host(`globe.gtfs.zone`) && PathRegexp(`\.pmtiles$`)
+      kind: Rule
+      services:
+        - name: garage
+          port: 3902
     - match: Host(`globe.gtfs.zone`)
       kind: Rule
       middlewares:
         - name: compress
       services:
-        - name: timetable-sites-web
-          port: 4321
+        - name: garage
+          port: 3902
   tls:
     secretName: gtfs-zone-tls

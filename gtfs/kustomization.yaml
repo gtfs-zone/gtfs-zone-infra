@@ -27,7 +27,6 @@ resources:
 - rt-traccar-receiver.yaml
 - rt-delay-estimator
 - rt-pollers.yaml
-- timetable-sites-web.yaml
 - rt-archive
 - feed-catalog
 - feed-catalog-migrate.yaml
@@ -50,7 +49,4 @@ images:
   newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites
 - digest: sha256:1e6ae1264b3d627d9acaf0f09e29ec3131cc01f0a534304253cd3ce3482e89a9
   name: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
-  newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web
-- digest: sha256:e4603c492c960e78619ce4350dcefa1f9110c2d883071dfc9393b73617437ea4
-  name: timetable-sites-page-server
   newName: ghcr.io/gtfs-zone/gtfs-zone-timetable-sites-web

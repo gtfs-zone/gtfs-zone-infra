@@ -123,6 +123,9 @@ spec:
                 secretKeyRef:
                   name: gtfs-app-secrets
                   key: GATUS_FEED_CATALOG_TOKEN
+            # timetable-sites' content report, in the globe.gtfs.zone bucket.
+            - name: CONTENT_REPORT_BASE
+              value: https://globe.gtfs.zone/
             # run_failure_alert posts each failed run, in any code location, here.
             - name: TELEGRAM_BOT_TOKEN
               valueFrom:

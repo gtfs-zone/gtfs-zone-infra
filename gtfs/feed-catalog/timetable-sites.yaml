@@ -1,5 +1,6 @@
 # ── timetable-sites (Dagster code location) ───────────────────────────────────
-# Builds the static timetable sites at sites.gtfs.zone. A second code location
+# Publishes the site data globe.gtfs.zone's pages are rendered from (the
+# timetable_sites_ui code location renders them). A second code location
 # in feed-catalog's Dagster instance: the webserver and daemon are feed-catalog's,
 # and runs share its Postgres run storage and its run queue. The daily schedule
 # (11:00 UTC) sits after the catalog run (09:00 UTC), and sites runs are tagged
@@ -53,24 +54,27 @@ spec:
                   key: password
             - name: DATABASE_URL
               value: postgresql://feed_catalog:$(POSTGRES_FEED_CATALOG_PASSWORD)@postgres-rw:5432/feed_catalog
-            # The public sites bucket, in R2 behind sites.gtfs.zone, with a
-            # token scoped to that bucket.
+            # The bucket Garage serves at globe.gtfs.zone: site data, lines,
+            # tiles and the content report.
             - name: S3_ENDPOINT
-              value: https://58bb5ad547881e71cebb0516eaa25de8.r2.cloudflarestorage.com
+              value: http://garage:3900
             - name: S3_BUCKET
-              value: gtfs-zone-sites
+              value: globe.gtfs.zone
             - name: S3_REGION
-              value: auto
+              value: garage
             - name: S3_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
                   name: gtfs-app-secrets
-                  key: TIMETABLE_SITES_R2_ACCESS_KEY
+                  key: TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY
             - name: S3_SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: gtfs-app-secrets
-                  key: TIMETABLE_SITES_R2_SECRET_KEY
+                  key: TIMETABLE_SITES_GLOBE_S3_SECRET_KEY
+            # Links in run metadata.
+            - name: SITES_BUCKET_URL
+              value: https://globe.gtfs.zone
             # The private schedule bucket, read-only, for the locality file
             # feed-catalog's localities asset writes.
             - name: ZIPS_S3_ENDPOINT

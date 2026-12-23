@@ -56,7 +56,7 @@ Internet :80/:443
      Traefik (Helm), web (:80, redirect) and websecure (:443) on the host via ServiceLB
        ├─ kcfam.us IngressRoutes (maxtkc/kcfam-infra, namespace home)
        └─ IngressRoute: rt, manage.rt, id, auth, status, traccar,
-          archive.rt (Garage s3_web :3902), dagster (oauth2-proxy-admin),
+          archive.rt and globe (Garage s3_web :3902), dagster (oauth2-proxy-admin),
           list (from sites/)
           (+ argocd, in the argocd namespace)
      cert-manager (DNS-01 in kcfam.us), external-dns, Longhorn, CNPG, ArgoCD
@@ -86,13 +86,12 @@ positions and an **empty `trip_updates.pb`**.
 | Edge | Traefik (Helm), `web` and `websecure` on host :80/:443; `IngressRoute`/`Middleware` CRDs |
 | TLS / DNS | Cloudflare DNS; cert-manager (DNS-01 in kcfam.us); external-dns (Cloudflare provider); hand-kept records in `tofu/` |
 | Storage | Longhorn (default StorageClass, 1 replica) |
-| Object storage | Garage (single-node StatefulSet on hostPath `/srv/garage`; `garage-init` PostSync Job applies the layout, buckets and keys; `garage-scrub` CronJob scrubs weekly and purges unrepairable objects), each bucket with its own key: `gtfs-feeds` (uploaded zips), `gtfs-zips` (feed-catalog's latest copy of every catalog schedule), `rt-archive` (raw RT captures), `crimes.gtfs.zone` and `globe.gtfs.zone` (site data, tiles and pre-rendered pages; one key for the sites data step, one for the UI step), S3 API cluster-internal only. Public static hosts `data`, `sites` and `rt-archive.gtfs.zone` are Cloudflare R2 buckets on custom domains, managed in `tofu/` |
+| Object storage | Garage (single-node StatefulSet on hostPath `/srv/garage`; `garage-init` PostSync Job applies the layout, buckets and keys; `garage-scrub` CronJob scrubs weekly and purges unrepairable objects), each bucket with its own key: `gtfs-feeds` (uploaded zips), `gtfs-zips` (feed-catalog's latest copy of every catalog schedule), `rt-archive` (raw RT captures), `crimes.gtfs.zone` and `globe.gtfs.zone` (site data, tiles and pre-rendered pages, served publicly from s3_web :3902 through the `globe` IngressRoute; one key for the sites data step, one for the UI step), S3 API cluster-internal only. Public static hosts `data`, `sites` and `rt-archive.gtfs.zone` are Cloudflare R2 buckets on custom domains, managed in `tofu/` |
 | Database | CloudNativePG `Cluster` `postgres` -> `rt_api`, `keycloak`, `traccar`, `feed_catalog` databases |
 | Cache | Redis (DB 0 oauth2-proxy, 1 rt-api + rt-traccar-receiver, 2 oauth2-proxy-admin, 3 celery broker, 4 celery result) |
 | Auth | Keycloak (OIDC, `id.gtfs.zone`, brokers GitHub/Google/GitLab) + two oauth2-proxy instances, each ForwardAuth via its own pair of Middlewares: `oauth2-proxy` (`oauth2-errors` + `oauth2-proxy`) admits any realm account and fronts `manage.rt`; `oauth2-proxy-admin` (`oauth2-admin-errors` + `oauth2-admin`) requires the `gtfs-admins` group and fronts `dagster`. Traccar is a separate Keycloak client with its own login, gated on the same group |
 | Application | rt-api (`gtfs-api` :8000 public, `gtfs-manager` :8001 protected), celery worker + beat |
-| Page server | timetable-sites-web (`globe.gtfs.zone`, :4321): timetable-sites' `web/` rendering pages on request from the site data at `sites.gtfs.zone/_data/` |
 | Ingest | Traccar, rt-traccar-receiver, rt-delay-estimator, rt-pollers ×2 |
-| Catalog | feed-catalog: Dagster webserver (`dagster.gtfs.zone`), daemon and code server, Postgres run storage, publishing to the `gtfs-zone-data` R2 bucket (`data.gtfs.zone`). timetable-sites is a second code location in the same instance (`timetable-sites-code`), publishing to the `gtfs-zone-sites` R2 bucket (`sites.gtfs.zone`) daily at 11:00 UTC; `timetable-sites-ui-code` is a third that renders globe.gtfs.zone's pages from the site data in the `globe.gtfs.zone` Garage bucket into the same bucket |
+| Catalog | feed-catalog: Dagster webserver (`dagster.gtfs.zone`), daemon and code server, Postgres run storage, publishing to the `gtfs-zone-data` R2 bucket (`data.gtfs.zone`). timetable-sites is a second code location in the same instance (`timetable-sites-code`), publishing site data to the `globe.gtfs.zone` Garage bucket daily at 11:00 UTC; `timetable-sites-ui-code` is a third that renders globe.gtfs.zone's pages from that data into the same bucket |
 | Sites | nginx images in `sites/`, built by each repo's CI. The four map apps (edit, viz, manage.rt, list) share one app shell from `gtfs-zone-web-common` |
 | Monitoring | Gatus, config-as-code in `gtfs/gatus/config.yaml`, public page at `status.gtfs.zone`, Telegram alerts |
