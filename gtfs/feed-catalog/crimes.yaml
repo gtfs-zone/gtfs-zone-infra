@@ -133,7 +133,7 @@ spec:
             name: feed-catalog-dagster
         - name: work
           emptyDir:
-            sizeLimit: 6Gi
+            sizeLimit: 12Gi
 ---
 apiVersion: v1
 kind: Service
