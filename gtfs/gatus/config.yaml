@@ -383,6 +383,17 @@ external-endpoints:
       - type: telegram
         failure-threshold: 1
 
+  # stations POSTs success to /api/v1/endpoints/data_stations-publish/external
+  # after each harvest, which follows the daily catalog run.
+  - name: Stations publish
+    group: Data
+    token: "${GATUS_STATIONS_TOKEN}"
+    heartbeat:
+      interval: 30h
+    alerts:
+      - type: telegram
+        failure-threshold: 1
+
   # rt-archive's TIDES build POSTs success to
   # /api/v1/endpoints/data_archive-publish/external after a run once every
   # enabled feed's scheduled day has been built; the schedule runs at 16:00 UTC.

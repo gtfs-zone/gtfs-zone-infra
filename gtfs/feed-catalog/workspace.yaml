@@ -20,6 +20,10 @@ load_from:
       port: 4000
       location_name: crimes
   - grpc_server:
+      host: stations-code
+      port: 4000
+      location_name: stations
+  - grpc_server:
       host: rt-archive-code
       port: 4000
       location_name: rt_archive
