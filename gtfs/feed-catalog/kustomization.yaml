@@ -1,5 +1,5 @@
 # feed-catalog component: the three Dagster Deployments, their two Services,
-# timetable-sites', its UI's, crimes' and rt-archive's code servers as further
+# timetable-sites', its UI's, crimes', stations' and rt-archive's code servers as further
 # code locations, the globe's slugs backup, and the instance-config ConfigMap. Its own directory because the
 # generator hash-suffixes that ConfigMap, so editing dagster.yaml or
 # workspace.yaml rolls the pods - the gtfs/gatus/ pattern.
@@ -12,6 +12,7 @@ resources:
   - timetable-sites-ui.yaml
   - slugs-backup.yaml
   - crimes.yaml
+  - stations.yaml
   - rt-archive.yaml
 configMapGenerator:
   - name: feed-catalog-dagster

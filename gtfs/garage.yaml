@@ -121,6 +121,8 @@ data:
     gtfs-zips feed-catalog-zips FEED_CATALOG_ZIPS_S3_ACCESS_KEY FEED_CATALOG_ZIPS_S3_SECRET_KEY no no yes
     gtfs-zips timetable-sites-zips TIMETABLE_SITES_ZIPS_S3_ACCESS_KEY TIMETABLE_SITES_ZIPS_S3_SECRET_KEY no no no
     gtfs-zips crimes-zips CRIMES_ZIPS_S3_ACCESS_KEY CRIMES_ZIPS_S3_SECRET_KEY no no no
+    stations-data.gtfs.zone stations STATIONS_S3_ACCESS_KEY STATIONS_S3_SECRET_KEY yes no yes
+    gtfs-zips stations-zips STATIONS_ZIPS_S3_ACCESS_KEY STATIONS_ZIPS_S3_SECRET_KEY no no no
     globe.gtfs.zone timetable-sites-globe TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY TIMETABLE_SITES_GLOBE_S3_SECRET_KEY yes no yes
     globe.gtfs.zone timetable-sites-ui TIMETABLE_SITES_UI_S3_ACCESS_KEY TIMETABLE_SITES_UI_S3_SECRET_KEY yes no yes
     "
@@ -416,6 +418,27 @@ spec:
                 secretKeyRef:
                   name: gtfs-app-secrets
                   key: CRIMES_ZIPS_S3_SECRET_KEY
+            # stations' pair on its bucket, and its read-only pair on gtfs-zips.
+            - name: STATIONS_S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: STATIONS_S3_ACCESS_KEY
+            - name: STATIONS_S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: STATIONS_S3_SECRET_KEY
+            - name: STATIONS_ZIPS_S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: STATIONS_ZIPS_S3_ACCESS_KEY
+            - name: STATIONS_ZIPS_S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gtfs-app-secrets
+                  key: STATIONS_ZIPS_S3_SECRET_KEY
             # timetable-sites' data pair on the globe.gtfs.zone bucket.
             - name: TIMETABLE_SITES_GLOBE_S3_ACCESS_KEY
               valueFrom:
