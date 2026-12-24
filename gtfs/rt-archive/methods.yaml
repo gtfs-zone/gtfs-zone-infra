@@ -1,0 +1,22 @@
+# Prediction variants the rt-archive TIDES build replays over every built day and
+# publishes to rt-archive.gtfs.zone. Each is a Dagster asset, predictions/<id>;
+# past days need a backfill of it. Removing one here stops it and drops it from
+# methods.json; what it published stays.
+#
+# Per variant:
+#   id      names its files and producer (gtfs.zone/<id>): lower-case letters and
+#           digits joined by hyphens. Use a new id for new params, to keep both
+#   method  a method of the gtfs-zone-rt-delay-estimator version in the
+#           rt-archive image; one it lacks fails the new pod and the old one stays
+#   params  optional, the method's defaults otherwise
+#   feeds   optional, names from feeds.yaml. Every feed without it; to try a
+#           variant on one feed first, add `feeds: [suntran]`
+#
+# What live feeds use is set separately, in gtfs/rt-delay-estimator/predictors.yaml.
+variants:
+  - id: schedule
+    method: schedule
+  - id: last-stop
+    method: last-stop
+  - id: gps
+    method: gps

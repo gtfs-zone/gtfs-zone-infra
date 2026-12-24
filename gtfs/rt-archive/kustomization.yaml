@@ -1,7 +1,9 @@
-# rt-archive component: the recorder Deployment, its PVC and the feeds.yaml
-# ConfigMap. The generator hash-suffixes the ConfigMap, so editing feeds.yaml
-# rolls the recorder and the rt-archive Dagster code server
-# (gtfs/feed-catalog/rt-archive.yaml) together.
+# rt-archive component: the recorder Deployment, its PVC and the feeds.yaml and
+# methods.yaml ConfigMaps. The generator hash-suffixes them, so editing
+# feeds.yaml rolls the recorder and the rt-archive Dagster code server
+# (gtfs/feed-catalog/rt-archive.yaml) together. methods.yaml is a ConfigMap of
+# its own so that editing it rolls only the code server: rolling the recorder
+# leaves a gap in the recordings.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: gtfs
@@ -11,3 +13,6 @@ configMapGenerator:
   - name: rt-archive-feeds
     files:
       - feeds.yaml
+  - name: rt-archive-methods
+    files:
+      - methods.yaml
