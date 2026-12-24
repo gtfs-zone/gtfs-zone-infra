@@ -13,10 +13,14 @@
 #           variant on one feed first, add `feeds: [suntran]`
 #
 # What live feeds use is set separately, in gtfs/rt-delay-estimator/predictors.yaml.
+# amtrak waits until the replay uses the archive's corrected schedule times.
 variants:
   - id: schedule
     method: schedule
+    feeds: [columbia-county, hudsonlink, suntran]
   - id: last-stop
     method: last-stop
+    feeds: [columbia-county, hudsonlink, suntran]
   - id: gps
     method: gps
+    feeds: [columbia-county, hudsonlink, suntran]
