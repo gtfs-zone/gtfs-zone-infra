@@ -300,6 +300,17 @@ spec:
       services:
         - name: garage
           port: 3902
+    # Public JSON (slugs, aliases, site data), readable from any origin so the
+    # other gtfs.zone apps can fetch it. Preflights are not matched, so only
+    # simple reads work cross-origin.
+    - match: Host(`globe.gtfs.zone`) && PathRegexp(`\.json$`) && (Method(`GET`) || Method(`HEAD`))
+      kind: Rule
+      middlewares:
+        - name: compress
+        - name: data-cors
+      services:
+        - name: garage
+          port: 3902
     - match: Host(`globe.gtfs.zone`)
       kind: Rule
       middlewares:
