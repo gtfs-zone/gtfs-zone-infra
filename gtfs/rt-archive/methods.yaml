@@ -13,7 +13,7 @@
 #           variant on one feed first, add `feeds: [suntran]`
 #
 # What live feeds use is set separately, in gtfs/rt-delay-estimator/predictors.yaml.
-# amtrak waits until the replay uses the archive's corrected schedule times.
+# amtrak stays out: live lacks the archive's schedule corrections, so replays would score better.
 variants:
   - id: schedule
     method: schedule
