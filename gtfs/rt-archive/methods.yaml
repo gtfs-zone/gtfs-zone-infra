@@ -50,6 +50,10 @@ variants:
     method: segment-history
     params: {max_early: 600, max_late: 3600}
     feeds: [columbia-county, hudsonlink, suntran]
+  - id: segment-history-early
+    method: segment-history
+    params: {max_early: 600, max_late: 3600, floor_early: false}
+    feeds: [columbia-county, hudsonlink, suntran]
   - id: last-vehicle
     method: last-vehicle
     params: {max_early: 600, max_late: 3600}
