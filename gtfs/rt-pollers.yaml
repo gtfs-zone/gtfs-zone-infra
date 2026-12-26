@@ -97,7 +97,7 @@ spec:
     spec:
       containers:
         - name: rt-pollers
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.10.0
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.10.1
           env:
             - name: SOURCE
               value: buswhere
