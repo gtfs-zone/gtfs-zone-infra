@@ -7,6 +7,8 @@
 #
 # Same image as the recorder. Partitions are read from the feeds.yaml
 # ConfigMap generated in gtfs/rt-archive/, so a feed edit rolls this pod too.
+# methods.yaml, generated there as well, lists the prediction variants replayed
+# over each package, one asset per variant.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -52,6 +54,8 @@ spec:
               value: postgresql://feed_catalog:$(POSTGRES_FEED_CATALOG_PASSWORD)@postgres-rw:5432/feed_catalog
             - name: RT_ARCHIVE_FEEDS
               value: /config/feeds.yaml
+            - name: RT_ARCHIVE_METHODS
+              value: /methods/methods.yaml
             - name: S3_ENDPOINT
               value: http://garage:3900
             - name: S3_REGION
@@ -111,6 +115,9 @@ spec:
             - name: feeds
               mountPath: /config
               readOnly: true
+            - name: methods
+              mountPath: /methods
+              readOnly: true
           readinessProbe:
             tcpSocket:
               port: grpc
@@ -128,6 +135,9 @@ spec:
         - name: feeds
           configMap:
             name: rt-archive-feeds
+        - name: methods
+          configMap:
+            name: rt-archive-methods
 ---
 apiVersion: v1
 kind: Service

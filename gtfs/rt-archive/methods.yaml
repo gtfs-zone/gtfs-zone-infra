@@ -1,0 +1,76 @@
+# Prediction variants the rt-archive TIDES build replays over every built day and
+# publishes to rt-archive.gtfs.zone. Each is a Dagster asset, predictions/<id>;
+# past days need a backfill of it. Removing one here stops it and drops it from
+# methods.json; what it published stays.
+#
+# Per variant:
+#   id      names its files and producer (gtfs.zone/<id>): lower-case letters and
+#           digits joined by hyphens. Use a new id for new params, to keep both
+#   method  a method of the gtfs-zone-rt-delay-estimator version in the
+#           rt-archive image; one it lacks fails the new pod and the old one stays
+#   params  optional, the method's defaults otherwise
+#   feeds   optional, names from feeds.yaml. Every feed without it; to try a
+#           variant on one feed first, add `feeds: [suntran]`
+#
+# What live feeds use is set separately, in gtfs/rt-delay-estimator/predictors.yaml.
+# amtrak stays out: live lacks the archive's schedule corrections, so replays would score better.
+variants:
+  - id: schedule
+    method: schedule
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: last-stop
+    method: last-stop
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: gps
+    method: gps
+    feeds: [columbia-county, hudsonlink, suntran]
+  # The rest only look for a vehicle where a delay from 10 min early to 1 h late
+  # puts it, which tells apart the passes of a loop.
+  - id: gps-limited
+    method: gps
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: gps-decay
+    method: gps-decay
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: gps-decay-1800
+    method: gps-decay
+    params: {max_early: 600, max_late: 3600, half_life: 1800}
+    feeds: [columbia-county]
+  - id: gps-slack-2
+    method: gps-slack
+    params: {max_early: 600, max_late: 3600, running_slack: 0.02}
+    feeds: [suntran]
+  - id: gps-slack-20
+    method: gps-slack
+    params: {max_early: 600, max_late: 3600, running_slack: 0.2}
+    feeds: [columbia-county]
+  - id: segment-history
+    method: segment-history
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: segment-history-early
+    method: segment-history
+    params: {max_early: 600, max_late: 3600, floor_early: false}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: last-vehicle
+    method: last-vehicle
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: blend
+    method: blend
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: blend-fixed-60
+    method: blend
+    params: {max_early: 600, max_late: 3600, history_weight: 0.6}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: delay-drift
+    method: delay-drift
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
+  - id: segment-kalman
+    method: segment-kalman
+    params: {max_early: 600, max_late: 3600}
+    feeds: [columbia-county, hudsonlink, suntran]
