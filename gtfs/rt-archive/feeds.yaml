@@ -4,6 +4,8 @@
 #
 # Per feed:
 #   enabled            poll and build this feed
+#   feed_id            the feed's id in feed-catalog, published as `feedId` in
+#                      index.json from the feed's next build
 #   producer           stop_time_predictions.producer in the TIDES output
 #   static             GTFS zip, checked on start and hourly
 #   vehicle_positions  GTFS-RT URLs; service_alerts is optional
@@ -20,6 +22,7 @@
 feeds:
   amtrak:
     enabled: true
+    feed_id: f-b0bcbdad17
     producer: rt.gtfs.zone
     static: https://gtfs-zone.github.io/amtrak-gtfs/amtrak_gtfs.zip
     vehicle_positions: http://gtfs-api:8000/amtrak/vehicle_positions.pb
@@ -32,6 +35,7 @@ feeds:
     vp_eastern_wall_clock_until: 2026-11-13T18:41:00Z
   columbia-county:
     enabled: true
+    feed_id: f-b7eee33a45
     producer: rt.gtfs.zone
     static: https://raw.githubusercontent.com/columbia-county-ny-transit/gtfs-generator/refs/heads/main/columbia_county_gtfs.zip
     vehicle_positions: http://gtfs-api:8000/columbia-county/vehicle_positions.pb
@@ -75,6 +79,7 @@ feeds:
         headers: *buswhere_headers
   hudsonlink:
     enabled: true
+    feed_id: f-a235987d5e
     producer: rt.gtfs.zone
     static: https://s3.amazonaws.com/datatools-511ny/public/Hudson_Link.zip
     vehicle_positions: http://gtfs-api:8000/hudsonlink/vehicle_positions.pb
@@ -82,6 +87,7 @@ feeds:
     service_alerts: http://gtfs-api:8000/hudsonlink/service_alerts.pb
   suntran:
     enabled: true
+    feed_id: f-8c5d5cc66b
     producer: suntran
     static: https://GTFS-RT.suntran.com/TMGTFSRealTimeWebService/Static/SunTranGTFS.zip
     vehicle_positions: https://GTFS-RT.suntran.com/TMGTFSRealTimeWebService/Vehicle/VehiclePositions.pb
