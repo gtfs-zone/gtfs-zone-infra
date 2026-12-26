@@ -38,7 +38,7 @@ images:
 - digest: sha256:fd8c2e9f38c5bd005b5356317d88dc5135e191d819ddd5f136424d6b46da8363
   name: ghcr.io/gtfs-zone/gtfs-zone-crimes
   newName: ghcr.io/gtfs-zone/gtfs-zone-crimes
-- digest: sha256:194eba562328dc76a95b4038f028fb96ced808c5613b5c121f39f97d79ac0456
+- digest: sha256:fd21c9eb0c33df559798052b900de117dfd8c5dd2212fbccd179a7551edf0c65
   name: ghcr.io/gtfs-zone/gtfs-zone-feed-catalog
   newName: ghcr.io/gtfs-zone/gtfs-zone-feed-catalog
 - digest: sha256:1772768f964192b91f43b2a03c297fc14fd339561813f072638819f96bd74722
