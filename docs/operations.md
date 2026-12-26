@@ -101,7 +101,8 @@ packages are public (anonymously pullable), so no `imagePullSecrets` are used.
 `tofu/` holds the Cloudflare side of what lives outside the cluster: gtfs.zone's records with nothing in the cluster behind them (`www`,
 MX, TXT), the static hosts' R2 buckets, the static apps' Workers and their
 custom domains (`apps.tf`, the apex included), Cloudflare rules (directory URLs
-to `index.html`, cache, CORS headers, `www` to the apex), the
+to `index.html`, cache, CORS headers, `www` to the apex, the roots of `data` and
+`rt-archive` to their pages under `gtfs.zone/data/`), the
 CORS proxy Worker on `cors.gtfs.zone`, and zone settings (SSL mode, Always Use
 HTTPS, HTML rewriting features off). Every other gtfs.zone record belongs to external-dns.
 
@@ -149,7 +150,8 @@ The B2 bucket `gtfs-zone-tfstate` (private, keeps prior
 versions for 90 days, key above) holds only the tofu state.
 
 **Adding a static host:** add it to `static_hosts` in `tofu/locals.tf` with its
-bucket and whether it gets an index rewrite or CORS. If the name was served
+bucket, whether it gets an index rewrite or CORS, and where its root redirects
+(`null` for nowhere). If the name was served
 from the cluster, remove the external-dns target annotation (or the
 IngressRoute) first and wait for external-dns to delete its record: the custom
 domain will not take a name that already has one. A new custom domain answers
