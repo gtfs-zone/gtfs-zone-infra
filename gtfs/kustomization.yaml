@@ -35,7 +35,7 @@ resources:
 # Written by feed-catalog's CI after it pushes, so what is deployed is the
 # digest of exactly what was built rather than a moving tag.
 images:
-- digest: sha256:fd8c2e9f38c5bd005b5356317d88dc5135e191d819ddd5f136424d6b46da8363
+- digest: sha256:c0b1e127c814d2c4a7283e4672bd25daa9ffba394f4692b21122b0b5ed2192e3
   name: ghcr.io/gtfs-zone/gtfs-zone-crimes
   newName: ghcr.io/gtfs-zone/gtfs-zone-crimes
 - digest: sha256:fd21c9eb0c33df559798052b900de117dfd8c5dd2212fbccd179a7551edf0c65
