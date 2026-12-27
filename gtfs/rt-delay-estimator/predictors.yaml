@@ -6,5 +6,31 @@ default:
 feeds:
   # Buses here run early rather than hold, so early arrivals are not floored.
   columbia-county:
-    method: gps
-    params: {floor_early: false}
+    method: segment-history
+    params: {max_early: 600, max_late: 3600, floor_early: false}
+    # The same as segment-history-curve in rt-archive/methods.yaml, which scores it.
+    curve:
+      schema_version: 1
+      feed: columbia-county
+      method: segment-history
+      method_version: 1
+      params_hash: "a2780bd9"
+      fitted: {from: "2026-10-13", to: "2026-12-09", days: 44, samples: 169484, near_quantile: 0.2, far_quantile: 0.5}
+      points:
+        - [0, 46]
+        - [60, -5]
+        - [120, -23]
+        - [180, -47]
+        - [300, -59]
+        - [420, -71]
+        - [600, -89]
+        - [900, -93]
+        - [1200, -44]
+        - [1800, 117]
+        - [2700, 117]
+        - [3600, -38]
+        - [5400, -434]
+# The rt-archive feed that holds the earlier days a method learns from.
+history:
+  columbia-county:
+    archive_feed: columbia-county

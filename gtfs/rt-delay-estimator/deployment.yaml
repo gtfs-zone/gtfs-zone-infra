@@ -40,7 +40,7 @@ spec:
     spec:
       containers:
         - name: rt-delay-estimator
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-delay-estimator:v0.4.0
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-delay-estimator:v0.7.0
           env:
             # DB1: where rt-traccar-receiver and rt-api's /ingest write positions.
             - name: REDIS_URL
