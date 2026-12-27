@@ -7,10 +7,11 @@ locals {
   #   index: directory URLs ("/x/") serve "/x/index.html"
   #   cors:  responses carry Access-Control-Allow-Origin: *
   #   live:  the custom domain and rules exist
+  #   root:  where the bare "/" redirects, null to serve it like any other path
   static_hosts = {
-    rt-archive = { bucket = "gtfs-zone-rt-archive", index = false, cors = true, live = true }
-    data       = { bucket = "gtfs-zone-data", index = true, cors = true, live = true }
-    sites      = { bucket = "gtfs-zone-sites", index = true, cors = false, live = true }
+    rt-archive = { bucket = "gtfs-zone-rt-archive", index = false, cors = true, live = true, root = "https://${local.zone}/data/rt-archive/" }
+    data       = { bucket = "gtfs-zone-data", index = true, cors = true, live = true, root = "https://${local.zone}/data/feed-catalog/" }
+    sites      = { bucket = "gtfs-zone-sites", index = true, cors = false, live = true, root = null }
   }
 
   live_hosts = { for k, h in local.static_hosts : k => merge(h, { fqdn = "${k}.${local.zone}" }) if h.live }
