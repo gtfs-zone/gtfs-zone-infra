@@ -59,6 +59,32 @@ variants:
     method: segment-history
     params: {max_early: 600, max_late: 3600, floor_early: false, early_share: 0.15}
     feeds: [columbia-county]
+  # Exported from accuracy.rt.gtfs.zone, so later days than its fitted ones test it.
+  - id: segment-history-curve
+    method: segment-history
+    params: {max_early: 600, max_late: 3600, floor_early: false}
+    feeds: [columbia-county]
+    curve:
+      schema_version: 1
+      feed: columbia-county
+      method: segment-history
+      method_version: 1
+      params_hash: "a2780bd9"
+      fitted: {from: "2026-10-13", to: "2026-12-09", days: 44, samples: 169484, near_quantile: 0.2, far_quantile: 0.5}
+      points:
+        - [0, 46]
+        - [60, -5]
+        - [120, -23]
+        - [180, -47]
+        - [300, -59]
+        - [420, -71]
+        - [600, -89]
+        - [900, -93]
+        - [1200, -44]
+        - [1800, 117]
+        - [2700, 117]
+        - [3600, -38]
+        - [5400, -434]
   - id: last-vehicle
     method: last-vehicle
     params: {max_early: 600, max_late: 3600}
