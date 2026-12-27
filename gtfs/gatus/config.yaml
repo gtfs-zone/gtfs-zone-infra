@@ -320,6 +320,75 @@ endpoints:
     alerts:
       - type: telegram
 
+  # The Data Package descriptors: the index of every dataset, then one per
+  # dataset, each written by that dataset's own publish. The name check catches
+  # a page or another dataset's descriptor served in its place.
+  - name: Data index
+    group: Data
+    url: https://gtfs.zone/data/datapackage.json
+    interval: 600s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].name == gtfs-zone"
+      - "len([BODY].resources) > 0"
+    alerts:
+      - type: telegram
+
+  - name: Catalog descriptor
+    group: Data
+    url: https://data.gtfs.zone/datapackage.json
+    interval: 600s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].name == feed-catalog"
+      - "len([BODY].resources) > 0"
+    alerts:
+      - type: telegram
+
+  - name: Timetables descriptor
+    group: Data
+    url: https://globe.gtfs.zone/_data/timetables/datapackage.json
+    interval: 600s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].name == timetables"
+      - "len([BODY].resources) > 0"
+    alerts:
+      - type: telegram
+
+  - name: Route lines descriptor
+    group: Data
+    url: https://globe.gtfs.zone/_data/route-lines/datapackage.json
+    interval: 600s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].name == route-lines"
+      - "len([BODY].resources) > 0"
+    alerts:
+      - type: telegram
+
+  - name: Archive descriptor
+    group: Data
+    url: https://rt-archive.gtfs.zone/datapackage.json
+    interval: 600s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].name == rt-archive"
+      - "len([BODY].resources) > 0"
+    alerts:
+      - type: telegram
+
+  - name: Crimes descriptor
+    group: Data
+    url: https://crimes.gtfs.zone/data/datapackage.json
+    interval: 600s
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].name == feed-crimes"
+      - "len([BODY].resources) > 0"
+    alerts:
+      - type: telegram
+
   # The NTD weblinks upstream, the same bare GET feed-catalog sends. A SoQL
   # query there needs an app token; this checks the anonymous dump stays open.
   # About 1 MB, so every 6h.
