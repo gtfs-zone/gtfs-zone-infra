@@ -32,8 +32,8 @@ sidecar on the argocd-repo-server.
   SOPS-encrypted `secrets/*.enc.yaml`. feed-catalog's CI writes its image
   digest into `gtfs/kustomization.yaml`'s `images:` block.
 - `sites/`: the nginx-served sites (Kustomize, no secrets):
-  `manage.rt.gtfs.zone` (rt-manager), plus `pages-dns.yaml`, the DNSEndpoint CNAMEs for
-  `viz.rt.gtfs.zone` and `diff.gtfs.zone`, which GitHub Pages serves. The
+  `manage.rt.gtfs.zone` (rt-manager), plus `pages-dns.yaml`, the DNSEndpoint CNAME for
+  `viz.rt.gtfs.zone`, which GitHub Pages serves. The
   `gtfs.zone` apex, `edit.gtfs.zone`, `accuracy.rt.gtfs.zone` and
   `stations.gtfs.zone` are Workers in `tofu/apps.tf`. Each nginx site is an nginx image
   built by its own repo's CI and pushed to ghcr.io; that CI runs

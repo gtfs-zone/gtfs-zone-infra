@@ -16,7 +16,7 @@ locals {
     # rules.tf sends www to the apex.
     www = { name = "www.${local.zone}", type = "AAAA", content = "100::", proxied = true }
 
-    # GitHub Pages domain verification (viz.rt and diff are still on Pages).
+    # GitHub Pages domain verification (viz.rt is still on Pages).
     pages_root    = { name = "_github-pages-challenge-gtfs-zone.${local.zone}", type = "TXT", content = "\"6f93426007950afde3000862d961da\"" }
     pages_rt      = { name = "_github-pages-challenge-gtfs-zone.rt.${local.zone}", type = "TXT", content = "\"9b8d96dfaeb744f806603de08518d1\"" }
     google_verify = { name = local.zone, type = "TXT", content = "\"google-site-verification=v51TLE5S8axq3-3sERroQvHRWTbSZwzdtYaD7NpvBcY\"" }
