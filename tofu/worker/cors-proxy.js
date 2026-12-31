@@ -5,6 +5,31 @@
 
 const STRIP = ["cookie", "authorization", "origin", "referer"];
 
+const HOME_PAGE = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CORS proxy - gtfs.zone</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #06080a; color: #e8eef2; font: 18px/1.5 system-ui, sans-serif; }
+      main { padding: 1rem; text-align: center; }
+      a { color: #a6dc68; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CORS proxy</h1>
+      <p>Lets the gtfs.zone tools read feeds whose servers send no CORS headers.</p>
+      <p><code>https://cors.gtfs.zone/&lt;feed URL&gt;</code></p>
+      <p>Only gtfs.zone apps can use it. It is not a public proxy.</p>
+      <p><a href="https://gtfs.zone">gtfs.zone</a> | <a href="https://github.com/gtfs-zone/gtfs-zone-infra/blob/main/tofu/worker/cors-proxy.js">Source</a></p>
+    </main>
+  </body>
+</html>
+`;
+
 function text(status, body, cors = {}) {
   return new Response(body, { status, headers: { "content-type": "text/plain", ...cors } });
 }
@@ -144,12 +169,20 @@ async function handle(req, env) {
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
 
-// Serves /robots.txt disallowing all crawling and marks every response noindex.
+function route(req, env) {
+  const url = new URL(req.url);
+  if (url.pathname === "/robots.txt") return text(200, "User-agent: *\nDisallow: /\n");
+  if (url.pathname === "/" && !url.search && (req.method === "GET" || req.method === "HEAD")) {
+    return new Response(HOME_PAGE, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+  return handle(req, env);
+}
+
+// Serves /robots.txt disallowing all crawling, a page at the bare /, and marks
+// every response noindex.
 export default {
   async fetch(req, env) {
-    const res = new URL(req.url).pathname === "/robots.txt"
-      ? text(200, "User-agent: *\nDisallow: /\n")
-      : await handle(req, env);
+    const res = await route(req, env);
     res.headers.set("x-robots-tag", "noindex");
     return res;
   },

@@ -176,6 +176,23 @@ describe('proxy', () => {
     assert.equal((await get(`${target}/feed.zip`, {}, 'POST')).status, 405);
   });
 
+  it('serves a noindex page at the bare root, without an Origin', async () => {
+    const res = await fetch(base);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex');
+    assert.ok((await res.text()).includes('https://cors.gtfs.zone/&lt;feed URL&gt;'));
+    const head = await fetch(base, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+  });
+
+  it('keeps the Origin check for the root with a query or another method', async () => {
+    assert.equal((await fetch(`${base}?x=1`)).status, 400);
+    assert.equal((await fetch(base, { method: 'POST' })).status, 400);
+    assert.equal((await fetch(base, { method: 'OPTIONS' })).status, 400);
+  });
+
   it('answers preflight requests', async () => {
     const res = await get(`${target}/feed.zip`, { 'access-control-request-headers': 'x-api-key' }, 'OPTIONS');
     assert.equal(res.status, 204);

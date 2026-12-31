@@ -154,6 +154,8 @@ to `index.html`, cache, CORS headers, `www` to the apex, the roots of `data` and
 `rt-archive` to their pages under `gtfs.zone/data/`), the
 CORS proxy Worker on `cors.gtfs.zone`, and zone settings (SSL mode, Always Use
 HTTPS, HTML rewriting features off). Every other gtfs.zone record belongs to external-dns.
+The root redirects of cluster hosts (`id`, `auth`, `stations-data`) are Traefik
+middlewares in `gtfs/ingressroutes.yaml`.
 
 ```bash
 ./tofu/tofu.sh init
@@ -191,7 +193,8 @@ pages need a paid plan, so a missing key is R2's plain 404.
 headers. It answers only origins in `local.cors_proxy_origins` (`http://localhost`
 and `http://127.0.0.1` on any port, via a `:*` entry), rejects private
 and `localhost` targets, strips cookies and credentials, and follows redirects
-(`x-final-url`). Workers cannot fetch a bare IP (error 1003), so an IP-literal
+(`x-final-url`). The bare `/` is a short page saying what the host is, kept the
+same in `cors-proxy/server.mjs`. Workers cannot fetch a bare IP (error 1003), so an IP-literal
 target `1.2.3.4` is fetched as `1.2.3.4.sslip.io`, which the public sslip.io DNS
 resolves back to that address. Gatus probes it through `data.gtfs.zone`.
 
