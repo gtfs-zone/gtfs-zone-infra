@@ -48,7 +48,7 @@ spec:
     spec:
       containers:
         - name: rt-pollers
-          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.9.0
+          image: ghcr.io/gtfs-zone/gtfs-zone-rt-pollers:v0.10.2
           env:
             - name: SOURCE
               value: amtrak
