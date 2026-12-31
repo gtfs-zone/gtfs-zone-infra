@@ -45,7 +45,7 @@ images:
 - digest: sha256:4acef58d0c949afc7454980bcab701adc972a2184e6567c364c6dc1883104e19
   name: ghcr.io/gtfs-zone/gtfs-zone-rt-archive
   newName: ghcr.io/gtfs-zone/gtfs-zone-rt-archive
-- digest: sha256:0e84a1cb57574426be53acb58381e8cd66519e46431188947ffd5fbd2fa6c8f1
+- digest: sha256:31049e6a3e2650621e4725915f0d9f0a0cb6499cbe16d047d7fc666335ff85b8
   name: ghcr.io/gtfs-zone/gtfs-zone-stations
   newName: ghcr.io/gtfs-zone/gtfs-zone-stations
 - digest: sha256:a7516442bf0211e6e598d1779f7f3a2b4d042a2e801b091d00c73f1395f5f384
