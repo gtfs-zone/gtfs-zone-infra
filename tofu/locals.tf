@@ -11,7 +11,9 @@ locals {
   static_hosts = {
     rt-archive = { bucket = "gtfs-zone-rt-archive", index = false, cors = true, live = true, root = "https://${local.zone}/data/rt-archive/" }
     data       = { bucket = "gtfs-zone-data", index = true, cors = true, live = true, root = "https://${local.zone}/data/feed-catalog/" }
-    sites      = { bucket = "gtfs-zone-sites", index = true, cors = false, live = true, root = null }
+    # Kept for _backup/: globe-slugs-backup writes there daily, and removing
+    # this entry destroys the bucket.
+    sites = { bucket = "gtfs-zone-sites", index = true, cors = false, live = false, root = null }
   }
 
   live_hosts = { for k, h in local.static_hosts : k => merge(h, { fqdn = "${k}.${local.zone}" }) if h.live }
@@ -24,7 +26,7 @@ locals {
   # matches one host label in the Worker), PR previews on the Uberspace (one
   # origin, a path per PR), and local dev servers on any port.
   cors_proxy_origins = concat(
-    [for h in ["edit", "viz.rt", "sites", "globe", "manage.rt", "diff"] : "https://${h}.${local.zone}"],
+    [for h in ["edit", "viz.rt", "globe", "manage.rt", "diff"] : "https://${h}.${local.zone}"],
     [for a in local.apps : "https://*-${a.worker}.${local.workers_dev}"],
     ["https://oragtfs.uber.space"],
     ["http://localhost:*", "http://127.0.0.1:*"],
