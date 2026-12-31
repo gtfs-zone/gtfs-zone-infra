@@ -1,0 +1,49 @@
+{{- /* Sign-in page of the shared oauth2-proxy, the public face of manage.rt.gtfs.zone. */ -}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Run your own GTFS Realtime feed - manage.rt.gtfs.zone</title>
+    <meta name="description" content="Track vehicles with a phone, write service alerts, and publish them as GTFS Realtime feeds. Free, in beta." />
+    <link rel="icon" href="https://gtfs.zone/logo.svg" type="image/svg+xml" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #06080a; color: #e8eef2; font: 18px/1.5 system-ui, sans-serif; }
+      main { box-sizing: border-box; width: 100%; max-width: 48rem; padding: 1.5rem 1rem; text-align: center; }
+      a { color: #a6dc68; }
+      h1 { margin: 0 0 0.5rem; font-size: clamp(1.75rem, 6vw, 2.5rem); line-height: 1.2; text-wrap: balance; }
+      p { margin: 0 auto; max-width: 34rem; text-wrap: balance; }
+      .brand { display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; color: inherit; font-weight: 600; text-decoration: none; }
+      .badge { padding: 0 0.5rem; border: 1px solid #a6dc68; border-radius: 1rem; color: #a6dc68; font-size: 0.8rem; }
+      .small { color: #a9b4bc; font-size: 0.9rem; }
+      button { margin: 1.25rem 0 0.5rem; padding: 0.6rem 2rem; border: 0; border-radius: 0.5rem; background: #a6dc68; color: #06080a; font: inherit; font-weight: 600; cursor: pointer; }
+      button:hover { background: #b9e685; }
+      button:focus-visible, a:focus-visible { outline: 2px solid #e8eef2; outline-offset: 3px; }
+      img.shot { display: block; width: 100%; height: auto; margin: 1.5rem 0; border: 1px solid #2a3238; border-radius: 0.5rem; box-sizing: border-box; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="https://gtfs.zone"><img src="https://gtfs.zone/logo.svg" alt="" width="32" height="32" /> gtfs.zone <span class="badge">Beta</span></a>
+      <h1>Run your own GTFS Realtime feed</h1>
+      <p>Track vehicles with a phone and write service alerts. Publish vehicle positions, trip updates and alerts, free.</p>
+      <form method="GET" action="{{.ProxyPrefix}}/start">
+        <input type="hidden" name="rd" value="{{.Redirect}}" />
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="small">With GitHub, Google or GitLab. Your first sign-in creates an account.</p>
+      <picture>
+        <source srcset="https://data.gtfs.zone/screenshots/manage-rt/latest/dark/02-tracker.avif" type="image/avif" />
+        <img class="shot" src="https://data.gtfs.zone/screenshots/manage-rt/latest/dark/02-tracker.webp" alt="A bus on the map, with its position, trip and assignments" width="1600" height="1000" />
+      </picture>
+      <p class="small"><a href="https://gtfs.zone">All gtfs.zone tools</a> | <a href="https://github.com/gtfs-zone/gtfs-zone-rt-manager">Source</a></p>
+    </main>
+    <script>
+      {{- /* The fragment never reaches the server, and the manager keeps its page state there. */}}
+      if (location.hash) {
+        const rd = document.querySelector('input[name="rd"]');
+        rd.value = rd.value.split('#')[0] + location.hash;
+      }
+    </script>
+  </body>
+</html>

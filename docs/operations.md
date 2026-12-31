@@ -279,6 +279,11 @@ Note Traefik's `errors` middleware serves the sign-in page **while preserving th
 original 401 status code**: a 401 whose body is oauth2-proxy's Sign In page is
 correct behaviour, not a failure.
 
+The pages are `gtfs/oauth2-proxy/manage.html` (the public explainer at
+`manage.rt.gtfs.zone`) and `gtfs/oauth2-proxy/admin.html` (`dagster.gtfs.zone`),
+Go templates mounted as `sign_in.html` through `OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR`.
+The form must keep `{{.Redirect}}` in `rd`, which carries the return address.
+
 A gated host also needs an unprotected `Path(`/robots.txt`)` route (see
 `manage-rt` and `dagster` in `gtfs/ingressroutes.yaml`). Crawlers read a 401 on
 robots.txt as "no robots.txt", crawl every gated URL and report each 401.
