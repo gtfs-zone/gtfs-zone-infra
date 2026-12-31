@@ -149,6 +149,19 @@ spec:
   tls:
     secretName: gtfs-zone-tls
 ---
+# auth.gtfs.zone: oauth2-proxy's callback host. A login that lost its return
+# address ends on `/`, where oauth2-proxy has no upstream and answers 404.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: auth-root-redirect
+  namespace: gtfs
+spec:
+  redirectRegex:
+    regex: ".*"
+    replacement: "https://manage.rt.gtfs.zone/"
+    permanent: false
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -159,8 +172,17 @@ metadata:
 spec:
   entryPoints: [websecure]
   routes:
+    - match: Host(`auth.gtfs.zone`) && Path(`/`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: auth-root-redirect
+      services:
+        - name: oauth2-proxy
+          port: 4180
     - match: Host(`auth.gtfs.zone`)
       kind: Rule
+      priority: 10
       services:
         - name: oauth2-proxy
           port: 4180
@@ -324,6 +346,17 @@ spec:
 # stations-data.gtfs.zone: the station files, from their website bucket on
 # Garage's web endpoint. Read by stations.gtfs.zone and any other tool.
 apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: stations-data-root-redirect
+  namespace: gtfs
+spec:
+  redirectRegex:
+    regex: ".*"
+    replacement: "https://stations.gtfs.zone/"
+    permanent: false
+---
+apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
   name: stations-data
@@ -333,8 +366,17 @@ metadata:
 spec:
   entryPoints: [websecure]
   routes:
+    - match: Host(`stations-data.gtfs.zone`) && Path(`/`)
+      kind: Rule
+      priority: 100
+      middlewares:
+        - name: stations-data-root-redirect
+      services:
+        - name: garage
+          port: 3902
     - match: Host(`stations-data.gtfs.zone`)
       kind: Rule
+      priority: 10
       middlewares:
         - name: compress
         - name: data-cors

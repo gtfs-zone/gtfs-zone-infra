@@ -9,7 +9,8 @@
 // Schedule) or a protobuf FeedMessage (GTFS Realtime), anything else is cut
 // off. Only GET and HEAD, never a private or local address (checked on every
 // resolved address and every redirect, so DNS names pointing inward are
-// refused too), a size cap and a per-IP rate limit.
+// refused too), a size cap and a per-IP rate limit. The bare / is a page that
+// says what this is, for any origin.
 //
 // Environment:
 //   ALLOWED_ORIGINS  comma-separated; "https://*-x.example" matches one label,
@@ -45,6 +46,31 @@ const DROP_RESPONSE = new Set([
   'access-control-allow-origin', 'access-control-allow-credentials',
   'access-control-expose-headers', 'alt-svc', 'strict-transport-security',
 ]);
+
+const HOME_PAGE = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CORS proxy - gtfs.zone</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #06080a; color: #e8eef2; font: 18px/1.5 system-ui, sans-serif; }
+      main { padding: 1rem; text-align: center; }
+      a { color: #a6dc68; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>CORS proxy</h1>
+      <p>Lets the gtfs.zone tools read feeds whose servers send no CORS headers.</p>
+      <p><code>https://cors.gtfs.zone/&lt;feed URL&gt;</code></p>
+      <p>Only gtfs.zone apps can use it. It is not a public proxy.</p>
+      <p><a href="https://gtfs.zone">gtfs.zone</a> | <a href="https://github.com/gtfs-zone/gtfs-zone-infra/blob/main/cors-proxy/server.mjs">Source</a></p>
+    </main>
+  </body>
+</html>
+`;
 
 const BLOCKED = new net.BlockList();
 for (const [net4, prefix] of [
@@ -288,6 +314,10 @@ export function createProxy(options) {
     const path = req.url || '/';
     if (path === '/robots.txt') {
       text(res, 200, 'User-agent: *\nDisallow: /\n');
+      return;
+    }
+    if (path === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
+      text(res, 200, HOME_PAGE, { 'content-type': 'text/html; charset=utf-8' });
       return;
     }
 
