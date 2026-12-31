@@ -32,7 +32,7 @@ spec:
             - name: reclaim
               # Only its Python is used. rt-api runs this image, so it is on the
               # node already after a boot.
-              image: ghcr.io/gtfs-zone/gtfs-zone-rt-api:v0.4.0
+              image: ghcr.io/gtfs-zone/gtfs-zone-rt-api:v0.5.0
               command: ["python", "-I", "/app/dns-reclaim/reclaim.py"]
               env:
                 - name: HOST
