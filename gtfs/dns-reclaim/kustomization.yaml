@@ -1,0 +1,12 @@
+# Lets the server take rt.gtfs.zone back from the workstation failover
+# (failover/failover.sh). It runs in external-dns's namespace to use the
+# Cloudflare token already there.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: external-dns
+resources:
+  - cronjob.yaml
+configMapGenerator:
+  - name: dns-reclaim
+    files:
+      - reclaim.py

@@ -61,6 +61,55 @@ change does not also bump ArgoCD:
 helm upgrade argocd argo/argo-cd -n argocd --version 10.1.4 -f infra/argocd/values.yaml
 ```
 
+## Failover while the cluster is down
+
+`failover/failover.sh` runs Columbia County's feed (BusWhere poller, rt-api,
+rt-delay-estimator, static-importer, Postgres and Redis) in Docker on a
+workstation and serves it at `rt.gtfs.zone` through its own Cloudflare Tunnel.
+It needs `age.key`, and uses the image versions and config in `gtfs/`.
+
+```bash
+./failover/failover.sh setup    # once: creates the tunnel, needs a browser login
+./failover/failover.sh up       # serve until the cluster is back, or Ctrl-C
+./failover/failover.sh watch    # take over and hand back automatically
+./failover/failover.sh service  # run watch at every boot; --remove undoes it
+./failover/failover.sh down     # hand back by hand, e.g. after a crash
+./failover/failover.sh local    # localhost:18000 only, no DNS change
+./failover/failover.sh status
+./failover/failover.sh merge    # dry run; --apply uploads the recordings
+```
+
+- `watch` takes over after about 3 minutes of failed checks, and both hand back
+  after about 2 minutes of good ones. The check asks the cluster's own address
+  for the Columbia County feed. It does not take over while this machine is
+  offline.
+- A bus already part way round a loop shows up about 10 minutes after a start:
+  the poller follows it that long before it assigns the trip.
+- If the workstation sleeps, reboots or dies while serving, the server takes the
+  record back itself. The `dns-reclaim` CronJob (`gtfs/dns-reclaim/`) looks every
+  2 minutes, and acts only if the record is the CNAME to the failover tunnel. It
+  needs 10 good checks in a row (about 5 minutes, so a live `watch` hands back
+  first), each fetching the feed at the server's public address and, through the
+  CORS proxy Worker, `status.gtfs.zone` from outside the house. With Gatus or the
+  Worker down it does not act: run `down`.
+- `dns-reclaim` uses external-dns's token, so it runs in that namespace:
+  `kubectl -n external-dns logs -l app=dns-reclaim --tail=-1`. A new tunnel or
+  server address has to be changed in its `cronjob.yaml` too. To keep the
+  workstation serving while the cluster is healthy, set `suspend: true` there.
+- Follow the workstation's `service` with `journalctl --user -u gtfs-failover -f`.
+  If the server took the record back while `watch` still thinks it is serving,
+  `watch` takes over again only after it has seen the cluster healthy for
+  2 minutes, or after `systemctl --user restart gtfs-failover`.
+- Every other feed on `rt.gtfs.zone` is a 404 meanwhile. The state is throwaway:
+  each start imports the current GTFS.
+- `up` and `watch` record Columbia County and the feeds polled straight from
+  their agency (SunTran) into `failover/recordings/`, in the rt-archive
+  recorder's format. `merge` adds them to the raw bucket through the recorder
+  pod, without replacing anything. Run it 15 minutes or more after the hour in
+  which the cluster came back. The part of that hour recorded here is skipped,
+  because the build needs an hour's files in time order. Days already built need
+  their `tides_package` partition rebuilt in Dagster.
+
 ## Working on this repo
 
 **Cross-repo work is allowed.** The sibling `gtfs.zone` repos (see *Related

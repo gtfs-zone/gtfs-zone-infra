@@ -1,0 +1,80 @@
+# Does nothing unless rt.gtfs.zone is the failover tunnel's CNAME. Then it needs
+# about 5 minutes of good checks. That is longer than failover.sh's BACK_CHECKS
+# on purpose, so a live workstation hands back first.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: dns-reclaim
+  namespace: external-dns
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app: dns-reclaim
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: reclaim
+              # Only its Python is used. rt-api runs this image, so it is on the
+              # node already after a boot.
+              image: ghcr.io/gtfs-zone/gtfs-zone-rt-api:v0.4.0
+              command: ["python", "-I", "/app/dns-reclaim/reclaim.py"]
+              env:
+                - name: HOST
+                  value: rt.gtfs.zone
+                - name: ZONE
+                  value: gtfs.zone
+                # The target annotation of the rt IngressRoute.
+                - name: SERVER_IP
+                  value: "73.4.232.254"
+                # The tunnel of failover/secrets/tunnel.enc.yaml.
+                - name: TUNNEL_TARGET
+                  value: c7f6f89a-75f3-4597-be69-7bd3c0757528.cfargotunnel.com
+                - name: FEED_PATH
+                  value: /columbia-county/trip_updates.pb
+                # Fetched by the CORS proxy Worker (tofu/worker/), which
+                # reaches this server from Cloudflare's network.
+                - name: OUTSIDE_URL
+                  value: https://cors.gtfs.zone/https://status.gtfs.zone/health
+                - name: OUTSIDE_ORIGIN
+                  value: https://edit.gtfs.zone
+                - name: DRY_RUN
+                  value: "false"
+                - name: CF_API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: cloudflare-api-token
+                      key: CF_API_TOKEN
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 5m
+                  memory: 24Mi
+                limits:
+                  memory: 96Mi
+              volumeMounts:
+                - name: script
+                  mountPath: /app/dns-reclaim
+          volumes:
+            - name: script
+              configMap:
+                name: dns-reclaim

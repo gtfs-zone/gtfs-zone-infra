@@ -32,6 +32,7 @@ resources:
 - feed-catalog-migrate.yaml
 - ingressroutes.yaml
 - cloudflared.yaml
+- dns-reclaim
 # Written by feed-catalog's CI after it pushes, so what is deployed is the
 # digest of exactly what was built rather than a moving tag.
 images:

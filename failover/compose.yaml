@@ -1,0 +1,140 @@
+# Columbia County's GTFS-RT feed, run from a workstation while the cluster is
+# down. Started by failover.sh, which supplies the variables. State is
+# throwaway: every start imports the current GTFS from scratch. Containers
+# restart on failure only: after a reboot the database is empty, so failover.sh
+# has to rebuild the stack.
+name: gtfs-failover
+
+x-db-env: &db-env
+  DATABASE_URL: postgresql+psycopg2://rt_api:rt_api@db:5432/rt_api
+  REDIS_URL: redis://redis:6379/1
+  CELERY_BROKER_URL: redis://redis:6379/3
+  CELERY_RESULT_BACKEND: redis://redis:6379/4
+
+x-api: &api
+  image: ${RT_API_IMAGE:?run failover.sh}
+  environment: &api-env
+    <<: *db-env
+    DATABASE_URL: postgresql+asyncpg://rt_api:rt_api@db:5432/rt_api
+    SESSION_SECRET_KEY: ${INGEST_API_TOKEN:?run failover.sh}
+    INGEST_API_TOKEN: ${INGEST_API_TOKEN}
+    CORS_ALLOWED_ORIGINS: '["*"]'
+
+services:
+  db:
+    image: postgres:18.3-alpine
+    environment:
+      POSTGRES_USER: rt_api
+      POSTGRES_PASSWORD: rt_api
+    tmpfs: /var/lib/postgresql
+    restart: on-failure
+    healthcheck:
+      # Over TCP: the entrypoint's temporary init server listens only on the socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "rt_api"]
+      interval: 2s
+      retries: 30
+
+  redis:
+    image: redis:8.6-alpine
+    command: ["redis-server", "--save", ""]
+    tmpfs: /data
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *api
+    command: ["gtfs-zone-db-models-migrate"]
+    depends_on:
+      db: {condition: service_healthy}
+
+  seed:
+    <<: *api
+    command: ["python", "/seed.py"]
+    volumes:
+      - ./seed.py:/seed.py:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  api:
+    <<: *api
+    networks:
+      default:
+        # The name feeds.yaml polls.
+        aliases: [gtfs-api]
+    ports:
+      - "127.0.0.1:${FAILOVER_PORT:-18000}:8000"
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 30
+    depends_on:
+      seed: {condition: service_completed_successfully}
+
+  importer:
+    image: ${STATIC_IMPORTER_IMAGE:?run failover.sh}
+    command: ["celery", "-A", "gtfs_zone_static_importer.celery_app", "worker", "-B", "--schedule", "/app/beat/celerybeat-schedule", "-l", "info"]
+    environment:
+      <<: *db-env
+      CELERY_WORKER_CONCURRENCY: "1"
+    restart: on-failure
+    depends_on:
+      seed: {condition: service_completed_successfully}
+
+  estimator:
+    image: ${RT_DELAY_ESTIMATOR_IMAGE:?run failover.sh}
+    environment:
+      <<: *db-env
+      PREDICTORS_CONFIG: /config/predictors.yaml
+    volumes:
+      - ../gtfs/rt-delay-estimator/predictors.yaml:/config/predictors.yaml:ro
+    restart: on-failure
+    depends_on:
+      seed: {condition: service_completed_successfully}
+
+  poller:
+    image: ${RT_POLLERS_IMAGE:?run failover.sh}
+    environment:
+      SOURCE: buswhere
+      TRIP_UPDATES: "off"
+      INGEST_TRACKER_ID: columbia-county
+      GTFS_URL: https://raw.githubusercontent.com/columbia-county-ny-transit/gtfs-generator/refs/heads/main/columbia_county_gtfs.zip
+      RT_API_INGEST_URL: http://api:8000
+      RESUME_URL: http://api:8000/columbia-county/vehicle_positions.json
+      INGEST_API_TOKEN: ${INGEST_API_TOKEN}
+    restart: on-failure
+    depends_on:
+      api: {condition: service_healthy}
+
+  recorder:
+    image: ${RT_ARCHIVE_IMAGE:?run failover.sh}
+    profiles: [public]
+    command: ["python", "/record.py"]
+    user: ${FAILOVER_USER:?run failover.sh}
+    volumes:
+      - ./record.py:/record.py:ro
+      - ../gtfs/rt-archive/feeds.yaml:/config/feeds.yaml:ro
+      - ./recordings:/data
+    restart: on-failure
+    stop_grace_period: 40s
+    depends_on:
+      api: {condition: service_healthy}
+
+  tunnel:
+    image: ${CLOUDFLARED_IMAGE:?run failover.sh}
+    profiles: [public]
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "--url", "http://api:8000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    restart: on-failure
+    healthcheck:
+      # Healthy once connected to the edge, so DNS never moves to a dead tunnel.
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 3s
+      retries: 10
+    depends_on:
+      api: {condition: service_healthy}
