@@ -33,6 +33,16 @@ resources:
 - ingressroutes.yaml
 - cloudflared.yaml
 - dns-reclaim
+# The sign-in pages. Hash-suffixed, so an edit rolls the proxy that serves it.
+configMapGenerator:
+- files:
+  - sign_in.html=oauth2-proxy/manage.html
+  name: oauth2-proxy-templates
+  namespace: gtfs
+- files:
+  - sign_in.html=oauth2-proxy/admin.html
+  name: oauth2-proxy-admin-templates
+  namespace: gtfs
 # Written by feed-catalog's CI after it pushes, so what is deployed is the
 # digest of exactly what was built rather than a moving tag.
 images:

@@ -41,6 +41,8 @@ spec:
               value: "*"
             - name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON
               value: "false"
+            - name: OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR
+              value: /etc/oauth2-proxy/templates
             - name: OAUTH2_PROXY_SESSION_STORE_TYPE
               value: redis
             - name: OAUTH2_PROXY_REDIS_CONNECTION_URL
@@ -109,6 +111,14 @@ spec:
               port: http
             initialDelaySeconds: 15
             periodSeconds: 20
+          volumeMounts:
+            - name: templates
+              mountPath: /etc/oauth2-proxy/templates
+              readOnly: true
+      volumes:
+        - name: templates
+          configMap:
+            name: oauth2-proxy-templates
 ---
 apiVersion: v1
 kind: Service
@@ -217,6 +227,8 @@ spec:
               value: gtfs-admins
             - name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON
               value: "false"
+            - name: OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR
+              value: /etc/oauth2-proxy/templates
             - name: OAUTH2_PROXY_SESSION_STORE_TYPE
               value: redis
             # Redis db 2. 0 is the shared oauth2-proxy, 1 is rt-api and the
@@ -275,6 +287,14 @@ spec:
               port: http
             initialDelaySeconds: 15
             periodSeconds: 20
+          volumeMounts:
+            - name: templates
+              mountPath: /etc/oauth2-proxy/templates
+              readOnly: true
+      volumes:
+        - name: templates
+          configMap:
+            name: oauth2-proxy-admin-templates
 ---
 apiVersion: v1
 kind: Service
