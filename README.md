@@ -402,7 +402,7 @@ cluster-internal S3 API. It holds the GTFS zips uploaded through
 `manage.rt.gtfs.zone`: rt-api writes and serves them, static-importer reads them
 to load the schedule.
 
-The public static hosts (`data`, `sites` and `rt-archive.gtfs.zone`) are
+The public static hosts (`data.gtfs.zone` and `rt-archive.gtfs.zone`) are
 Cloudflare R2 buckets on custom domains, set up in `tofu/` (see
 [docs/operations.md](docs/operations.md#edge-config-opentofu)). Their writers
 use the same S3 API with an R2 endpoint and a token scoped to one bucket.
